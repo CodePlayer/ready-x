@@ -200,7 +200,7 @@ public abstract class RandomUtil {
 				newChars[i] = chars[random.nextInt(chars.length)];
 			}
 		}
-		return new String(newChars);
+		return JavaUtil.newString(newChars);
 	}
 
 	/**
@@ -213,17 +213,21 @@ public abstract class RandomUtil {
 		if (length < 1) {
 			return "";
 		}
-		final int max = str.length();
-		final char[] newChars = new char[length];
-		if (max == 1) {
-			Arrays.fill(newChars, str.charAt(0));
-		} else {
-			final ThreadLocalRandom random = ThreadLocalRandom.current();
+		final int max = chars.length();
+		final ThreadLocalRandom random = ThreadLocalRandom.current();
+		if (JavaUtil.STRING_CODER.applyAsInt(chars) == JavaUtil.LATIN1) {
+			final byte[] bytes = JavaUtil.STRING_VALUE.apply(chars);
+			final byte[] newChars = new byte[length];
 			for (int i = 0; i < length; i++) {
-				newChars[i] = str.charAt(random.nextInt(max));
+				newChars[i] = bytes[random.nextInt(max)];
 			}
+			return JavaUtil.STRING_CREATOR_JDK11.apply(newChars, JavaUtil.LATIN1);
 		}
-		return new String(newChars);
+		final char[] newChars = new char[length];
+		for (int i = 0; i < length; i++) {
+				newChars[i] = str.charAt(random.nextInt(max));
+		}
+		return JavaUtil.newString(newChars);
 	}
 
 }
