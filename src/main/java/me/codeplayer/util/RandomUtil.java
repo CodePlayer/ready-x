@@ -206,10 +206,10 @@ public abstract class RandomUtil {
 	/**
 	 * 随机抽取指定字符串中的字符，生成指定长度的字符串
 	 *
-	 * @param str 用于提供字符来源的字符串
+	 * @param chars 用于提供字符来源的字符串
 	 * @param length 生成的字符串的长度。如果长度小于1，则返回空字符串
 	 */
-	public static String getString(final String str, final int length) {
+	public static String getString(final String chars, final int length) {
 		if (length < 1) {
 			return "";
 		}
@@ -225,7 +225,7 @@ public abstract class RandomUtil {
 		}
 		final char[] newChars = new char[length];
 		for (int i = 0; i < length; i++) {
-				newChars[i] = str.charAt(random.nextInt(max));
+			newChars[i] = chars.charAt(random.nextInt(max));
 		}
 		return JavaUtil.newString(newChars);
 	}

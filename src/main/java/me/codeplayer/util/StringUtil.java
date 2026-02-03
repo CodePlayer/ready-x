@@ -749,7 +749,7 @@ public abstract class StringUtil {
 	 * @since 0.3.9
 	 */
 	public static String convertCharset(String str, Charset originalCharset, Charset targetCharset) {
-		return JavaX.newString(JavaX.getBytes(str, originalCharset), targetCharset);
+		return JavaUtil.newString(JavaUtil.getBytes(str, originalCharset), targetCharset);
 	}
 
 	/**
