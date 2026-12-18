@@ -1,8 +1,6 @@
 package me.codeplayer.util;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 将阿拉伯数字形式的整数转换为中文大写形式的字符串的工具类
@@ -52,47 +50,76 @@ public class ChineseNumber {
 	 * 追加整数部分的中文数值字符串
 	 */
 	protected StringBuilder appendIntValue(StringBuilder sb) {
-		String value = number;
-		if (value.startsWith("-")) {
+		final String value = number;
+		final int offset;
+		if (!value.isEmpty() && value.charAt(0) == '-') {
 			sb.append('负');
-			value = value.substring(1);
+			offset = 1;
+		} else {
+			offset = 0;
 		}
-		if ("0".equals(value)) {
-			return sb.append(style.getNumbersText()[0]);
+		final int digitsLength = value.length() - offset;
+		final char[] numbersText = style.getNumbersText();
+		if (digitsLength == 1 && value.charAt(offset) == '0') {
+			return sb.append(numbersText[0]);
 		}
-		int length = value.length();
-		// 计算 cell 的个数
-		int size = length >> 2;
-		if (length % 4 != 0) {
-			size++;
+		if (digitsLength <= 0) {
+			return sb;
 		}
-		// 循环截取 4 位数字字符串组装成 cell，放入 List 中
-		List<Cell> cells = new ArrayList<>(size);
-		do {
-			int startIndex = length - 4;
-			if (startIndex < 0) { // 如果开始索引小于0，重置为0
-				startIndex = 0;
-			}
-			Cell cell = new Cell(value.substring(startIndex, length), style);
-			cells.add(cell);
-		} while ((length -= 4) > 0);
-		// 反向迭代cell，从高位到低位取出
-		int index = size;
+		final char[] unitsText = style.getUnitsText();
+		// 从高位到低位按 4 位一组直接转换，避免创建 Cell、ArrayList 和 substring 等临时对象
+		final int size = (digitsLength + 3) >> 2;
+		int pos = offset;
 		boolean leftEndWithZero = false; // 指示当前计算单元左侧的单元是否以0结尾
-		while (index-- > 0) {
-			Cell cell = cells.get(index);
-			if (!cell.chinese.isEmpty()) {
-				if (leftEndWithZero || cell.startWithZero) {
-					sb.append(style.getNumbersText()[0]);
-				}
-				sb.append(cell.chinese);
-				if (index > 0) { // 如果不是最后一个单元，并且当前单位不全是0，则追加单位'亿'或'万'
-					sb.append(BIG_UNITS[index & 1]);
+		for (int groupIndex = size - 1; groupIndex >= 0; groupIndex--) {
+			final int groupLength = groupIndex == size - 1 ? digitsLength - ((size - 1) << 2) : 4;
+			final int start = pos;
+			final int end = pos + groupLength;
+			pos = end;
+			final boolean startWithZero = digit(value.charAt(start)) <= 0;
+			final boolean endWithZero = digit(value.charAt(end - 1)) == 0;
+			boolean hasPositive = false;
+			for (int i = start; i < end; i++) {
+				if (digit(value.charAt(i)) > 0) {
+					hasPositive = true;
+					break;
 				}
 			}
-			leftEndWithZero = cell.endWithZero; // 传递给循环外的变量保存，便于下一个计算单元进行判断
+			if (hasPositive) {
+				if (leftEndWithZero || startWithZero) {
+					sb.append(numbersText[0]);
+				}
+				boolean preHasValidValue = false;
+				boolean lastIsZero = false;
+				for (int i = 0, idx = start; idx < end; i++, idx++) {
+					final int current = digit(value.charAt(idx));
+					if (current > 0) {
+						if (preHasValidValue && lastIsZero) {
+							sb.append(numbersText[0]);
+						}
+						sb.append(numbersText[current]);
+						if (i < groupLength - 1) {
+							sb.append(unitsText[4 + i - groupLength]);
+						}
+						preHasValidValue = true;
+						lastIsZero = false;
+					} else {
+						lastIsZero = true;
+					}
+				}
+				if (groupIndex > 0) { // 如果不是最低位单元，则追加单位'亿'或'万'
+					sb.append(BIG_UNITS[groupIndex & 1]);
+				}
+			}
+			leftEndWithZero = endWithZero; // 传递给下一个计算单元进行判断
 		}
 		return sb;
+	}
+
+	private static int digit(final char ch) {
+		return ch >= '0' && ch <= '9'
+				? ch - '0'
+				: Character.digit(ch, 10);
 	}
 
 	/**
