@@ -6,6 +6,8 @@ import com.alibaba.fastjson2.*;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 public class JSONUtilTest implements WithAssertions {
 
 	User user = new User(1, "张三", "123456", true);
@@ -78,6 +80,36 @@ public class JSONUtilTest implements WithAssertions {
 		assertThat(list)
 				.hasSize(4)
 				.contains("大家好", 1, true, null);
+	}
+
+	@Test
+	public void contextsAndMoreSerialization() {
+		final JSONWriter.Context original = JSONUtil.encodeContext;
+		final String originalDateFormat = JSONUtil.dateFormat;
+		try {
+			JSONWriter.Context custom = JSONUtil.defaultEncodeContext((object, name, value) -> value, JSONWriter.Feature.WriteMapNullValue);
+			JSONUtil.setEncodeContext(custom);
+			assertSame(custom, JSONUtil.encodeContext);
+			assertThat(JSONUtil.encode(map)).isEqualTo("{\"name\":\"张三\",\"age\":18,\"gender\":null}");
+
+			JSONUtil.setDateFormat("yyyy-MM-dd HH:mm:ss");
+			assertThat(JSONUtil.encodeWithDateFormat(new Date(0), "yyyy")).isEqualTo("\"1970\"");
+			assertThat(JSONUtil.serialize(user, "yyyy-MM-dd HH:mm:ss")).contains("\"name\":\"张三\"");
+		} finally {
+			JSONUtil.setEncodeContext(original);
+			JSONUtil.setDateFormat(originalDateFormat);
+		}
+
+		assertThat(JSONUtil.serialize(user)).contains("\"name\":\"张三\"");
+		User parsed = JSONUtil.deserialize(JSONUtil.serialize(user));
+		assertThat(parsed)
+				.extracting("name", "password", "id", "gender")
+				.containsExactly("张三", "123456", 1, true);
+
+		JSONObject ordered = JSONUtil.parseObjectOrdered("{\"b\":2,\"a\":1}");
+		assertThat(ordered)
+				.containsEntry("a", 1)
+				.containsEntry("b", 2);
 	}
 
 	static class User {

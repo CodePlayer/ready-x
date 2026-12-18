@@ -2,6 +2,7 @@ package me.codeplayer.validator;
 
 import java.math.BigDecimal;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import me.codeplayer.util.*;
 import org.junit.jupiter.api.Test;
@@ -247,6 +248,118 @@ public class ValidatorTest {
 			Validator.of(book, id)
 					.asserts(Validators.assertNotNull);
 		});
+	}
+
+	@Test
+	public void pipelineOperations() {
+		Book book = new Book(1L, "abc", "c1", "isbn", 10, BigDecimal.TEN);
+
+		Validator<Book, String> validator = Validator.of(book, Book::getName, Book::setName);
+		assertNotNull(validator.getGetter());
+		assertNotNull(validator.getSetter());
+		validator.applyIf(name -> name.startsWith("a"), String::toUpperCase)
+				.applyIf(name -> false, name -> name + "!")
+				.applyIfBean(b -> b.getStock() > 0, name -> name + "1")
+				.applyIfBean(b -> false, name -> name + "2")
+				.asserts(name -> "ABC1".equals(name), "unexpected");
+		assertEquals("ABC1", book.getName());
+
+		Validator<Book, Integer> stockValidator = Validator.of(book, Book::getStock);
+		stockValidator.accept(b -> b.setStock(20))
+				.acceptIf(stock -> stock == 20, b -> b.setStock(21))
+				.acceptIf(stock -> false, b -> b.setStock(99))
+				.acceptIfBean(b -> b.getStock() == 21, b -> b.setStock(22))
+				.acceptIfBean(b -> false, b -> b.setStock(99));
+		assertEquals(22, book.getStock());
+
+		Book another = new Book(2L, "other", "c2", "isbn2", 5, BigDecimal.ONE);
+		Validator<Book, String> anotherValidator = Validator.of(book, Book::getName).begin(another, Book::getName);
+		anotherValidator.asserts(name -> "other".equals(name), "unexpected");
+	}
+
+	@Test
+	public void assertionsAndTryThrow() {
+		Book book = new Book(1L, "abc", "c1", "isbn", 10, BigDecimal.TEN);
+		Validator<Book, String> validator = Validator.of(book, Book::getName)
+				.assertsNot(name -> name.isEmpty(), "empty")
+				.assertsNot(name -> name == null, () -> "null")
+				.assertsNot(name -> false)
+				.assertBean(b -> b != null, "bean")
+				.assertBean(b -> b.getStock() > 0, () -> "stock")
+				.assertBean(b -> true)
+				.assertBeanNot(b -> false, "bean not")
+				.assertBeanNot(b -> false, () -> "bean not supplier")
+				.assertBeanNot(b -> false);
+		assertTrue(validator.isOK());
+		validator.tryThrow();
+		validator.tryThrow("ignored");
+		validator.tryThrow(() -> "ignored");
+
+		Validator<Book, String> failing = Validator.of(book, Book::getName);
+		assertThrows(IllegalArgumentException.class, () -> failing.asserts(name -> false, "bad name"));
+
+		Validator<String, String> failedSilent = Validator.valueOf("abc").silent()
+				.asserts(value -> {
+					throw new IllegalStateException("predicate failed");
+				});
+		assertFalse(failedSilent.isOK());
+		assertInstanceOf(IllegalStateException.class, failedSilent.getResult());
+
+		Validator<String, String> silentApply = Validator.valueOf("abc").silent().apply(value -> {
+			throw new IllegalStateException("apply failed");
+		});
+		assertFalse(silentApply.isOK());
+		assertInstanceOf(IllegalStateException.class, silentApply.getResult());
+
+		Validator<String, String> silentAccept = Validator.valueOf("abc").silent().accept(bean -> {
+			throw new IllegalStateException("accept failed");
+		});
+		assertFalse(silentAccept.isOK());
+		assertInstanceOf(IllegalStateException.class, silentAccept.getResult());
+
+		Validator<String, String> failedValue = Validator.valueOf("abc").silent()
+				.asserts(value -> false, () -> "supplier error");
+		assertFalse(failedValue.isOK());
+		assertEquals("supplier error", failedValue.getResult());
+		Supplier<?> supplier = failedValue.getResult(Supplier.class);
+		assertNotNull(supplier);
+		assertEquals("supplier error", supplier.get());
+		assertEquals("supplier error", failedValue.getResult(String.class));
+		assertEquals("supplier error", failedValue.getResult(Object.class));
+		assertEquals("supplier error", failedValue.getResult(CharSequence.class));
+
+		Validator<String, String> failedMessage = Validator.<String>valueOf("abc").silent()
+				.asserts(value -> false, "msg");
+		Supplier<?> wrapped = failedMessage.getResult(Supplier.class);
+		assertEquals("msg", wrapped.get());
+
+		boolean[] called = { false };
+		Validator<String, String> skipped = Validator.valueOf("abc").silent()
+				.asserts(value -> false, "err")
+				.apply(value -> {
+					called[0] = true;
+					return value;
+				})
+				.accept(bean -> called[0] = true);
+		assertFalse(called[0]);
+		assertEquals("err", skipped.getResult());
+
+		Validator<Book, String> nullBean = Validator.of((Book) null).silent().begin(Book::getName);
+		nullBean.asserts(name -> true);
+		assertFalse(nullBean.isOK());
+		assertNull(nullBean.getResult());
+		assertEquals("null", nullBean.getResult(String.class));
+
+		assertThrows(IllegalArgumentException.class, () -> Validator.tryThrow(null, null));
+		IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> Validator.tryThrow("msg", null));
+		assertEquals("msg", ex.getMessage());
+		ex = assertThrows(IllegalArgumentException.class, () -> Validator.tryThrow(null, "resultMsg"));
+		assertEquals("resultMsg", ex.getMessage());
+		IllegalStateException cause = new IllegalStateException("cause");
+		ex = assertThrows(IllegalArgumentException.class, () -> Validator.tryThrow("msg", cause));
+		assertEquals("msg", ex.getMessage());
+		assertSame(cause, ex.getCause());
+		assertThrows(IllegalStateException.class, () -> Validator.tryThrow(cause, null));
 	}
 
 }
