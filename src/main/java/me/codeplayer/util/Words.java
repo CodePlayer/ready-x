@@ -85,7 +85,11 @@ public class Words {
 			return sb == null ? new StringBuilder(0) : sb;
 		}
 		if (sb == null) {
-			sb = new StringBuilder(segments.get(0).source.length() + size);
+			int capacity = size;
+			for (Segment seg : segments) {
+				capacity += seg.end - seg.begin;
+			}
+			sb = new StringBuilder(capacity);
 		}
 		for (Segment seg : segments) {
 			appender.accept(sb, seg);

@@ -64,4 +64,15 @@ public class CollectionUtilTest implements WithAssertions {
 				.contains(1, 2, 3, 4, 5);
 	}
 
+	@Test
+	public void toMap_Varargs_InitialCapacityBasedOnPairCount() {
+		int[] capacity = new int[1];
+		Map<String, Integer> map = CollectionUtil.toMap(cap -> {
+			capacity[0] = cap;
+			return new HashMap<>(cap);
+		}, "key1", 1, "key2", 2);
+		assertThat(map).containsEntry("key1", 1).containsEntry("key2", 2);
+		assertThat(capacity[0]).isEqualTo(CollectionUtil.mapInitialCapacity(2));
+	}
+
 }
