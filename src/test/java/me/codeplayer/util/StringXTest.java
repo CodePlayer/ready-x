@@ -268,6 +268,10 @@ public class StringXTest implements WithAssertions {
 		assertEquals("%abc%", StringX.escapeSQLLike("abc", true));
 		assertEquals("%a\\'b\\_c\\%d\\;e%", StringX.escapeSQLLike("a'b_c%d;e", true, true));
 		assertEquals("a\\\\b", StringX.escapeSQLLike("a\\b", false));
+		assertEquals("a!!b!%c!_d", StringX.escapeSQLLike("a!b%c_d", '!', false));
+		assertEquals("%a!!b!%c!_d%", StringX.escapeSQLLike("a!b%c_d", '!', true));
+		assertEquals("a!'b", StringX.escapeSQLLike("a'b", '!', false));
+		assertEquals("a\\b", StringX.escapeSQLLike("a\\b", '!', false));
 	}
 
 	@Test
