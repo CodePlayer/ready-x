@@ -1422,14 +1422,14 @@ public class EasyDate implements Comparable<Object>, Cloneable, Serializable {
 	 * 返回GMT标准格式的字符串，例如：1 Dec 2012 15:05:00 GMT
 	 */
 	public String toGMTString() {
-		return FastDateFormat.getInstance(GMT_DATE).format(toDate());
+		return FastDateFormat.getInstance(GMT_DATE, TimeZone.getTimeZone("GMT")).format(toDate());
 	}
 
 	/**
 	 * 返回Internet GMT标准格式的字符串,例如：Sat, 1 Dec 2012 23:05:00 GMT
 	 */
 	public String toGMTNetString() {
-		return FastDateFormat.getInstance(GMT_NET_DATE).format(toDate());
+		return FastDateFormat.getInstance(GMT_NET_DATE, TimeZone.getTimeZone("GMT")).format(toDate());
 	}
 
 	@Override

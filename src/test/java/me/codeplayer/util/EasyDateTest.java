@@ -97,8 +97,8 @@ public class EasyDateTest implements WithAssertions {
 		Locale.setDefault(Locale.CHINA);
 
 		// JDK 9+ 输出的格式是后者
-		assertEquals(JavaX.javaVersion < 9 ? "星期四, 28 二月 2013 23:59:59 GMT" : "周四, 28 2月 2013 23:59:59 GMT", d.toGMTNetString());
-		assertEquals(JavaX.javaVersion < 9 ? "14 二月 2009 07:31:30 GMT" : "14 2月 2009 07:31:30 GMT", EasyDate.valueOf(baseDate).toGMTString());
+		assertEquals(JavaX.javaVersion < 9 ? "星期四, 28 二月 2013 15:59:59 GMT" : "周四, 28 2月 2013 15:59:59 GMT", d.toGMTNetString());
+		assertEquals(JavaX.javaVersion < 9 ? "13 二月 2009 23:31:30 GMT" : "13 2月 2009 23:31:30 GMT", EasyDate.valueOf(baseDate).toGMTString());
 		Locale.setDefault(defLocale);
 
 		assertEquals("20130205", EasyDate.toShortString(date));
