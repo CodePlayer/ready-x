@@ -7,7 +7,7 @@ import org.assertj.core.api.WithAssertions;
 import org.assertj.core.data.Index;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class JsonXTest implements WithAssertions {
 
@@ -152,6 +152,34 @@ public class JsonXTest implements WithAssertions {
 		assertThat(list)
 				.hasSize(4)
 				.contains("大家好", 1, true, null);
+	}
+
+	@Test
+	public void contextsAndMoreSerialization() {
+		final JSONWriter.Context original = JsonX.encodeContext;
+		final String originalDateFormat = JsonX.dateFormat;
+		try {
+			JSONWriter.Context custom = JsonX.defaultEncodeContext((object, name, value) -> value, JSONWriter.Feature.WriteMapNullValue);
+			JsonX.setEncodeContext(custom);
+			assertSame(custom, JsonX.encodeContext);
+			assertThat(JsonX.encode(map)).isEqualTo("{\"name\":\"张三\",\"age\":18,\"gender\":null}");
+
+			JsonX.setDateFormat("yyyy-MM-dd HH:mm:ss");
+			assertThat(JsonX.encodeWithDateFormat(new Date(0), "yyyy")).isEqualTo("\"1970\"");
+			assertThat(JsonX.serialize(user, "yyyy-MM-dd HH:mm:ss")).contains("\"name\":\"张三\"");
+		} finally {
+			JsonX.setEncodeContext(original);
+			JsonX.setDateFormat(originalDateFormat);
+		}
+
+		assertThat(JsonX.serialize(user)).contains("\"name\":\"张三\"");
+		User parsed = JsonX.deserialize(JsonX.serialize(user));
+		assertEquals(user, parsed);
+
+		JSONObject ordered = JsonX.parseObjectOrdered("{\"b\":2,\"a\":1}");
+		assertThat(ordered)
+				.containsEntry("a", 1)
+				.containsEntry("b", 2);
 	}
 
 }

@@ -7,7 +7,7 @@ import me.codeplayer.util.Words.WordCaseDescriptor;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class WordsTest implements WithAssertions {
 
@@ -57,6 +57,37 @@ public class WordsTest implements WithAssertions {
 
 		StringBuilder sb = new StringBuilder("prefix:");
 		assertEquals("prefix:", Words.from("").join(sb, ",").toString());
+	}
+
+	@Test
+	public void wordSplitter() {
+		Words.WordSplitter splitter = new Words.WordSplitter();
+		splitter.setBegin(2);
+		assertEquals(2, splitter.getBegin());
+		assertEquals(0, splitter.getEnd());
+		assertEquals(0, splitter.getNextBegin());
+		assertEquals(0, splitter.getPrevUpperCount());
+
+		assertNotNull(splitter.trySplit('_', '_', "ab_cd", 2));
+		assertEquals(2, splitter.getEnd());
+		assertEquals(3, splitter.getNextBegin());
+		assertEquals(0, splitter.getPrevUpperCount());
+		assertNotNull(splitter.toSegment(false));
+
+		Words.WordSplitter upper = new Words.WordSplitter();
+		upper.setBegin(0);
+		upper.trySplit('_', 'A', "ABc", 0);
+		assertEquals(1, upper.getPrevUpperCount());
+		assertNull(upper.trySplit('_', 'B', "ABc", 1));
+		assertEquals(2, upper.getPrevUpperCount());
+		assertNotNull(upper.trySplit('_', 'c', "ABc", 2));
+		assertEquals(0, upper.getPrevUpperCount());
+
+		Words.WordSplitter wordCaseSplitter = new Words.WordSplitter();
+		wordCaseSplitter.setBegin(0);
+		assertNotNull(Words.SNAKE_CASE.trySplit('_', "a_b", 1, wordCaseSplitter));
+		assertEquals(1, wordCaseSplitter.getEnd());
+		assertEquals(2, wordCaseSplitter.getNextBegin());
 	}
 
 }
