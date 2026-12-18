@@ -123,6 +123,13 @@ public class JavaXTest {
 	}
 
 	@Test
+	void getBytesUtf16() {
+		for (String str : new String[] { "AB", "中国", "ABCÃé" }) {
+			assertArrayEquals(str.getBytes(StandardCharsets.UTF_16), JavaX.getBytes(str, StandardCharsets.UTF_16));
+		}
+	}
+
+	@Test
 	@EnabledForJreRange(min = JRE.JAVA_9)
 	public void getBytes0() {
 		String str = "ABC_12 3-@";

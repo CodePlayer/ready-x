@@ -490,8 +490,6 @@ public class JavaX {
 			} else if (charset == StandardCharsets.ISO_8859_1) {
 				return STRING_VALUE.apply(str);
 			}
-		} else if (isJava9OrHigher && charset == StandardCharsets.UTF_16) {
-			return STRING_VALUE.apply(str);
 		}
 		return str.getBytes(charset);
 	}
