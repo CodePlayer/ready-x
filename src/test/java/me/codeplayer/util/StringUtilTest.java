@@ -69,6 +69,13 @@ public class StringUtilTest implements WithAssertions {
 	}
 
 	@Test
+	public void escapeSQLLike() {
+		assertThat(StringUtil.escapeSQLLike("a'b_c%d;e", false)).isEqualTo("a\\'b\\_c\\%d\\;e");
+		assertThat(StringUtil.escapeSQLLike("a\\b", false)).isEqualTo("a\\\\b");
+		assertThat(StringUtil.escapeSQLLike("abc", true)).isEqualTo("%abc%");
+	}
+
+	@Test
 	public void splitWithMultiCharSeparator() {
 		assertThat(StringUtil.split("a::b::c", "::", String::valueOf))
 				.containsExactly("a", "b", "c");

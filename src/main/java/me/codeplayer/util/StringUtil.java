@@ -884,18 +884,18 @@ public abstract class StringUtil {
 		if (isEmpty(likeStr)) {
 			return sb;
 		}
-		final char[] strChars = likeStr.toCharArray();
-		int length = strChars.length + 2;
+		final int strLength = likeStr.length();
+		int length = strLength + 2;
 		if (appendWildcardAtStart || appendWildcardAtEnd) {
 			length += 2;
 		}
 		sb = initBuilder(sb, length);
-		final String searchChars = "\\'_%;";
 		if (appendWildcardAtStart) {
 			sb.append('%');
 		}
-		for (char ch : strChars) {
-			if (searchChars.indexOf(ch, 0) != -1) {
+		for (int i = 0; i < strLength; i++) {
+			final char ch = likeStr.charAt(i);
+			if (ch == '\\' || ch == '\'' || ch == '_' || ch == '%' || ch == ';') {
 				sb.append(escapeChar);
 			}
 			sb.append(ch);
