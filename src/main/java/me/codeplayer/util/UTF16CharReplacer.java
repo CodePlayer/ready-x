@@ -35,7 +35,7 @@ class UTF16CharReplacer implements CharReplacer {
 
 	@Override
 	public String toString() {
-		return JavaUtil.STRING_CREATOR_JDK8.apply(chars.clone(), Boolean.TRUE);
+		return JavaUtil.STRING_CREATOR_JDK8.apply(chars, Boolean.TRUE);
 	}
 
 }
