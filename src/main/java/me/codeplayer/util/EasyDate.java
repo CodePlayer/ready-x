@@ -1268,10 +1268,13 @@ public class EasyDate implements Comparable<Object>, Cloneable, Serializable {
 	 */
 	public String toString(Format format) {
 		if (format instanceof DateFormat) {
-			TimeZone timeZone = calendar.getTimeZone();
-			if (timeZone.getRawOffset() != TimeZone.getDefault().getRawOffset()) {
-				((DateFormat) format).setTimeZone(timeZone);
+			final TimeZone timeZone = calendar.getTimeZone();
+			DateFormat dateFormat = (DateFormat) format;
+			if (!timeZone.equals(dateFormat.getTimeZone())) {
+				dateFormat = (DateFormat) dateFormat.clone();
+				dateFormat.setTimeZone(timeZone);
 			}
+			return dateFormat.format(toDate());
 		}
 		return format.format(toDate());
 	}

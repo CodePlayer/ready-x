@@ -667,6 +667,14 @@ public class EasyDateTest implements WithAssertions {
 	}
 
 	@Test
+	public void toString_DateFormat_ShouldNotMutateInput() {
+		SimpleDateFormat format = new SimpleDateFormat(EasyDate.DATE);
+		format.setTimeZone(TimeZone.getTimeZone("GMT+9"));
+		new EasyDate(2013, 2, 5).toString(format);
+		assertEquals(TimeZone.getTimeZone("GMT+9").getRawOffset(), format.getTimeZone().getRawOffset());
+	}
+
+	@Test
 	public void toTime_WithSpecificDate_ShouldReturnCorrectTime() {
 		EasyDate easyDate = new EasyDate(2009, 2, 14, 7, 31, 30);
 		java.sql.Time time = easyDate.toTime();
