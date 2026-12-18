@@ -30,7 +30,6 @@ public class JavaUtil {
 
 	public static final Byte LATIN1 = 0, UTF16 = 1;
 
-	public static final Field FIELD_STRING_VALUE;
 	public static final long FIELD_STRING_VALUE_OFFSET;
 	public static volatile boolean FIELD_STRING_VALUE_ERROR;
 
@@ -75,7 +74,6 @@ public class JavaUtil {
 	@Nullable
 	static final MethodHandle METHOD_HANDLE_HAS_NEGATIVE;
 	static final Predicate<byte[]> PREDICATE_IS_ASCII;
-	public static final MethodHandle INDEX_OF_CHAR_LATIN1;
 
 	public static final MethodHandles.Lookup IMPL_LOOKUP;
 	static volatile MethodHandle CONSTRUCTOR_LOOKUP;
@@ -117,11 +115,10 @@ public class JavaUtil {
 		GRAAL = graal;
 
 		{
-			Field field = null;
 			long fieldOffset = -1;
 			if (!ANDROID) {
 				try {
-					field = String.class.getDeclaredField("value");
+					Field field = String.class.getDeclaredField("value");
 					if (javaVersion == 8) {
 						field.setAccessible(true);
 					}
@@ -130,7 +127,6 @@ public class JavaUtil {
 					FIELD_STRING_VALUE_ERROR = true;
 				}
 			}
-			FIELD_STRING_VALUE = field;
 			FIELD_STRING_VALUE_OFFSET = fieldOffset;
 		}
 
@@ -209,21 +205,6 @@ public class JavaUtil {
 			}
 			METHOD_HANDLE_HAS_NEGATIVE = handle;
 		}
-
-		MethodHandle indexOfCharLatin1 = null;
-		if (javaVersion > 9) {
-			try {
-				Class<?> cStringLatin1 = Class.forName("java.lang.StringLatin1");
-				MethodHandles.Lookup lookup = trustedLookup(cStringLatin1);
-				indexOfCharLatin1 = lookup.findStatic(
-						cStringLatin1,
-						"indexOfChar",
-						MethodType.methodType(int.class, byte[].class, int.class, int.class, int.class));
-			} catch (Throwable ignored) {
-				// ignore
-			}
-		}
-		INDEX_OF_CHAR_LATIN1 = indexOfCharLatin1;
 
 		Boolean compact_strings = null;
 		try {
@@ -306,7 +287,6 @@ public class JavaUtil {
 			}
 		} catch (Throwable e) {
 			initErrorLast = e;
-			stringValue = String::getBytes;
 		}
 		if (stringValue == null) {
 			stringValue = String::getBytes;
@@ -509,8 +489,6 @@ public class JavaUtil {
 			} else if (charset == StandardCharsets.ISO_8859_1) {
 				return STRING_VALUE.apply(str);
 			}
-		} else if (isJava9OrHigher && charset == StandardCharsets.UTF_16) {
-			return STRING_VALUE.apply(str);
 		}
 		return str.getBytes(charset);
 	}

@@ -19,7 +19,7 @@ public abstract class RandomUtil {
 	 * @deprecated 请使用 {@link #nextInt(int, int)}
 	 */
 	public static int getInt(int min, int max) {
-		return nextInt(min, max + 1);
+		return (int) ThreadLocalRandom.current().nextLong(min, (long) max + 1L);
 	}
 
 	/**

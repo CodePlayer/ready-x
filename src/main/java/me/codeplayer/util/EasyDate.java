@@ -860,6 +860,7 @@ public class EasyDate implements Comparable<Object>, Cloneable, Serializable {
 			bc.setTimeInMillis(b);
 			switch (inField) {
 				case WEEK_OF_YEAR:
+					return ac.getWeekYear() == bc.getWeekYear() && ac.get(WEEK_OF_YEAR) == bc.get(WEEK_OF_YEAR);
 				case WEEK_OF_MONTH:
 					if (ac.get(WEEK_OF_MONTH) != bc.get(WEEK_OF_MONTH)) {
 						break;
@@ -1071,8 +1072,9 @@ public class EasyDate implements Comparable<Object>, Cloneable, Serializable {
 	 * @since 0.3
 	 */
 	public EasyDate setTimeZoneOffset(int inMinutes) {
-		StringBuilder timeZoneID = new StringBuilder(10).append("GMT").append((inMinutes > 0 ? '+' : '-')).append(inMinutes / 60);
-		int min = inMinutes % 60;
+		final long abs = Math.abs((long) inMinutes);
+		StringBuilder timeZoneID = new StringBuilder(10).append("GMT").append((inMinutes < 0 ? '-' : '+')).append(abs / 60);
+		int min = (int) (abs % 60);
 		if (min > 0) {
 			timeZoneID.append(':');
 			if (min < 10) {
@@ -1119,14 +1121,10 @@ public class EasyDate implements Comparable<Object>, Cloneable, Serializable {
 				calendar.set(Calendar.DATE, calendar.getActualMaximum(Calendar.DATE));
 			case DAY_OF_WEEK: {
 				if (field == DAY_OF_WEEK) {
-					// SUNDAY(1), MONDAY(2), TUESDAY(3), WEDNESDAY(3), THURSDAY(5), FRIDAY(6), SATURDAY(7)
+					// SUNDAY(1), MONDAY(2), TUESDAY(3), WEDNESDAY(4), THURSDAY(5), FRIDAY(6), SATURDAY(7)
 					final int base = calendar.getFirstDayOfWeek(), current = calendar.get(DAY_OF_WEEK);
-					int diff = base + 6 - current;
+					final int diff = (base + 6 - current) % 7;
 					if (diff > 0) {
-						if (diff > 7) {
-							diff -= 7;
-						}
-						// SUNDAY(1) => 6, MONDAY(2) => 7, TUESDAY(3) => 1, WEDNESDAY(3) => 2, THURSDAY(5) => 3, FRIDAY(6) => 4, SATURDAY(7) => 5
 						calendar.add(Calendar.DATE, diff);
 					}
 				}
@@ -1266,10 +1264,13 @@ public class EasyDate implements Comparable<Object>, Cloneable, Serializable {
 	 */
 	public String toString(Format format) {
 		if (format instanceof DateFormat) {
-			TimeZone timeZone = calendar.getTimeZone();
-			if (timeZone.getRawOffset() != TimeZone.getDefault().getRawOffset()) {
-				((DateFormat) format).setTimeZone(timeZone);
+			final TimeZone timeZone = calendar.getTimeZone();
+			DateFormat dateFormat = (DateFormat) format;
+			if (!timeZone.equals(dateFormat.getTimeZone())) {
+				dateFormat = (DateFormat) dateFormat.clone();
+				dateFormat.setTimeZone(timeZone);
 			}
+			return dateFormat.format(toDate());
 		}
 		return format.format(toDate());
 	}
@@ -1418,14 +1419,14 @@ public class EasyDate implements Comparable<Object>, Cloneable, Serializable {
 	 * 返回GMT标准格式的字符串，例如：1 Dec 2012 15:05:00 GMT
 	 */
 	public String toGMTString() {
-		return FastDateFormat.getInstance(GMT_DATE).format(toDate());
+		return FastDateFormat.getInstance(GMT_DATE, TimeZone.getTimeZone("GMT")).format(toDate());
 	}
 
 	/**
 	 * 返回Internet GMT标准格式的字符串,例如：Sat, 1 Dec 2012 23:05:00 GMT
 	 */
 	public String toGMTNetString() {
-		return FastDateFormat.getInstance(GMT_NET_DATE).format(toDate());
+		return FastDateFormat.getInstance(GMT_NET_DATE, TimeZone.getTimeZone("GMT")).format(toDate());
 	}
 
 	@Override

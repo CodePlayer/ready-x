@@ -15,15 +15,15 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class JSONUtil {
 
-	static String dateFormat = "millis";   // 日期时间类型默认输出为 毫秒级时间戳
-	static JSONWriter.Context encodeContext, encodeRawContext, serializeContext;
-	static JSONReader.Context decodeContext, deserializeContext;
+	static volatile String dateFormat = "millis";   // 日期时间类型默认输出为 毫秒级时间戳
+	static volatile JSONWriter.Context encodeContext, encodeRawContext, serializeContext;
+	static volatile JSONReader.Context decodeContext, deserializeContext;
 
 	static {
 		init(dateFormat, null);
 	}
 
-	public static void init(@Nullable String dateFormat, @Nullable Context writerContext) {
+	public static synchronized void init(@Nullable String dateFormat, @Nullable Context writerContext) {
 		if (writerContext != null) {
 			encodeContext = writerContext;
 		} else if (encodeContext == null) {
@@ -40,7 +40,7 @@ public abstract class JSONUtil {
 		deserializeContext = new JSONReader.Context(JSONReader.Feature.SupportAutoType);
 	}
 
-	public static void setEncodeContext(JSONWriter.Context encodeContext) {
+	public static synchronized void setEncodeContext(JSONWriter.Context encodeContext) {
 		JSONUtil.encodeContext = Objects.requireNonNull(encodeContext);
 	}
 
@@ -206,6 +206,7 @@ public abstract class JSONUtil {
 
 	/**
 	 * 将指定的 JSON 字符串反序列化为指定的Java对象
+	 * <p><b>注意：</b>本方法开启了 fastjson2 的 {@code SupportAutoType}，仅可用于反序列化可信来源的数据（如 {@link #serialize(Object)} 的结果），不要直接用于解析外部输入
 	 *
 	 * @param text 指定的 JSON 字符串
 	 * @since 0.1

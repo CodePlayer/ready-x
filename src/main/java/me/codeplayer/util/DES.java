@@ -9,10 +9,13 @@ import javax.crypto.spec.*;
 
 /**
  * 可逆的数据算法工具，实现DES加密算法，利用指定的密钥对字符串或字节数组进行加密或解密
+ * <p><b>安全警告：</b>DES 为弱加密算法，且当前实现使用 ECB 模式、无随机 IV 与完整性校验，仅建议用于兼容历史数据，新代码请使用 AES-GCM 等现代算法
  *
  * @author Ready
  * @since 2012-11-30
+ * @deprecated DES 已不安全，仅建议用于兼容历史数据
  */
+@Deprecated
 public class DES {
 
 	Key key;

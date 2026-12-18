@@ -52,10 +52,15 @@ public class ChineseNumber {
 	 * 追加整数部分的中文数值字符串
 	 */
 	protected StringBuilder appendIntValue(StringBuilder sb) {
-		if ("0".equals(number)) {
+		String value = number;
+		if (value.startsWith("-")) {
+			sb.append('负');
+			value = value.substring(1);
+		}
+		if ("0".equals(value)) {
 			return sb.append(style.getNumbersText()[0]);
 		}
-		int length = number.length();
+		int length = value.length();
 		// 计算 cell 的个数
 		int size = length >> 2;
 		if (length % 4 != 0) {
@@ -68,7 +73,7 @@ public class ChineseNumber {
 			if (startIndex < 0) { // 如果开始索引小于0，重置为0
 				startIndex = 0;
 			}
-			Cell cell = new Cell(number.substring(startIndex, length), style);
+			Cell cell = new Cell(value.substring(startIndex, length), style);
 			cells.add(cell);
 		} while ((length -= 4) > 0);
 		// 反向迭代cell，从高位到低位取出

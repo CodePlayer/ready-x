@@ -35,6 +35,18 @@ public class FileUtilTest {
 	}
 
 	@Test
+	public void calcFileSize_LargeFileSize_ShouldNotLoopForever() {
+		assertEquals("1.00EB", FileUtil.calcFileSize(1L << 60, FileUtil.UNIT_AUTO));
+		assertDoesNotThrow(() -> FileUtil.calcFileSize(Long.MAX_VALUE, FileUtil.UNIT_AUTO));
+		assertDoesNotThrow(() -> FileUtil.calcFileSize(1L << 60, FileUtil.UNIT_AUTO, 2, RoundingMode.HALF_UP));
+	}
+
+	@Test
+	public void ensureParentDirExists_RelativePathWithoutParent_ShouldNotThrow() {
+		assertDoesNotThrow(() -> FileUtil.ensureParentDirExists(new File("relative-test.txt")));
+	}
+
+	@Test
 	public void copyFile() throws IOException {
 		// prepare
 		final String filename = "hello.txt";

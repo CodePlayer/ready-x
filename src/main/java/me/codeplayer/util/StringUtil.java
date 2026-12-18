@@ -707,7 +707,7 @@ public abstract class StringUtil {
 	 * @since 0.1.1
 	 */
 	public static String replaceSubstring(@Nullable String str, String replacement, int beginIndex, int endIndex) {
-		if (replacement == null || replacement.isEmpty()) {
+		if (replacement == null) {
 			return str;
 		}
 		final int length = length(str);
@@ -1508,7 +1508,7 @@ public abstract class StringUtil {
 		// ",,"
 		while ((pos = str.indexOf(sep, start)) != -1) {
 			addPartToList(str, mapper, filter, list, start, pos);
-			start = pos + 1;
+			start = pos + sep.length();
 		}
 		if (start < length) { // ignore trailing separator, LIKE String.split()
 			addPartToList(str, mapper, filter, list, start, length);

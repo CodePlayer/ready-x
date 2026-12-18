@@ -3,7 +3,9 @@ package me.codeplayer.util;
 import java.io.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
@@ -216,10 +218,12 @@ public abstract class FileUtil {
 		// 如果没有传入单位，则自动识别
 		int shift = 0;
 		long unitBytes = 1;
-		long nextUnitBytes = unitBytes << 10;
-		while (fileSize >= nextUnitBytes) {
+		while (shift < FILE_UNITS.length - 1) {
+			final long nextUnitBytes = unitBytes << 10;
+			if (fileSize < nextUnitBytes) {
+				break;
+			}
 			unitBytes = nextUnitBytes;
-			nextUnitBytes <<= 10;
 			shift++;
 		}
 		return divide(fileSize, unitBytes, scale, roundingMode) + FILE_UNITS[shift];
@@ -548,7 +552,7 @@ public abstract class FileUtil {
 	 */
 	public static void ensureParentDirExists(File target) {
 		File parent = target.getParentFile();
-		if (!parent.exists() && !parent.mkdirs()) {
+		if (parent != null && !parent.exists() && !parent.mkdirs()) {
 			throw new UncheckedIOException(new AccessDeniedException(parent.getAbsolutePath()));
 		}
 	}
@@ -683,16 +687,31 @@ public abstract class FileUtil {
 	public static void writeStream(FileInputStream fis, FileOutputStream fos) throws IOException {
 		FileChannel inChannel = fis.getChannel();
 		FileChannel outChannel = fos.getChannel();
-		final long total = inChannel.size();
+		final long start = inChannel.position();
+		final long total = inChannel.size() - start;
 		long copied = 0;
-		try {
-			do {
-				// 复制超大文件时，可能无法一次性复制完毕，所以需要完善分段传输检测
-				copied += inChannel.transferTo(copied, total, outChannel);
-			} while (copied < total);
-		} finally {
-			closeSilently(outChannel);
-			closeSilently(inChannel);
+		while (copied < total) {
+			// 复制超大文件时，可能无法一次性复制完毕，所以需要完善分段传输检测
+			final long written = inChannel.transferTo(start + copied, total - copied, outChannel);
+			if (written <= 0) {
+				// 部分平台或文件系统下 transferTo 可能返回 0，回退到缓冲复制，避免死循环
+				final ByteBuffer buffer = ByteBuffer.allocate(8192);
+				while (copied < total) {
+					buffer.clear();
+					buffer.limit((int) Math.min(buffer.capacity(), total - copied));
+					final int read = inChannel.read(buffer, start + copied);
+					if (read <= 0) {
+						break;
+					}
+					buffer.flip();
+					while (buffer.hasRemaining()) {
+						outChannel.write(buffer);
+					}
+					copied += read;
+				}
+				break;
+			}
+			copied += written;
 		}
 	}
 
@@ -849,7 +868,14 @@ public abstract class FileUtil {
 			pathname = '/' + pathname;
 		}
 		java.net.URL resource = FileUtil.class.getResource(pathname);
-		return resource == null ? null : new File(resource.getPath());
+		if (resource == null) {
+			return null;
+		}
+		try {
+			return Paths.get(resource.toURI()).toFile();
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	/**
@@ -887,11 +913,10 @@ public abstract class FileUtil {
 	 */
 	public static String readContent(File file) throws IOException {
 		checkReadable(file);
-		BufferedReader reader = null;
-		long length = (file.length() >>> 3) + 1;
-		final StringBuilder sb = new StringBuilder((int) length);
-		try {
-			reader = new BufferedReader(new FileReader(file));
+		final long length = (file.length() >>> 3) + 1;
+		final int capacity = (int) Math.min(length, 1 << 20);
+		final StringBuilder sb = new StringBuilder(capacity);
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
 			String line = reader.readLine();
 			if (line != null) {
 				sb.append(line);
@@ -899,10 +924,6 @@ public abstract class FileUtil {
 			while ((line = reader.readLine()) != null) {
 				sb.append('\n').append(line);
 			}
-		} catch (IOException e) {
-			throw new IllegalStateException(e);
-		} finally {
-			closeSilently(reader);
 		}
 		return sb.toString();
 	}
@@ -924,6 +945,7 @@ public abstract class FileUtil {
 	 * @since 3.0.0
 	 */
 	public static void writeContent(File file, final InputStream is, boolean append) throws IOException {
+		ensureParentDirExists(file);
 		try (FileOutputStream fos = new FileOutputStream(file, append)) {
 			writeStream(is, fos);
 		}
@@ -935,6 +957,7 @@ public abstract class FileUtil {
 	 * @since 3.0.0
 	 */
 	public static void writeContent(File file, final byte[] data, boolean append) throws IOException {
+		ensureParentDirExists(file);
 		try (FileOutputStream fos = new FileOutputStream(file, append)) {
 			fos.write(data);
 		}
@@ -947,7 +970,7 @@ public abstract class FileUtil {
 	 */
 	public static void writeContent(File file, final String data, boolean append) throws IOException {
 		ensureParentDirExists(file);
-		try (FileWriter writer = new FileWriter(file, append)) {
+		try (Writer writer = new OutputStreamWriter(new FileOutputStream(file, append), StandardCharsets.UTF_8)) {
 			writer.write(data);
 		}
 	}

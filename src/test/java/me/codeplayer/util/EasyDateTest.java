@@ -96,8 +96,8 @@ public class EasyDateTest implements WithAssertions {
 		Locale.setDefault(Locale.CHINA);
 
 		// JDK 9+ 输出的格式是后者
-		assertEquals(JavaUtil.javaVersion < 9 ? "星期四, 28 二月 2013 23:59:59 GMT" : "周四, 28 2月 2013 23:59:59 GMT", d.toGMTNetString());
-		assertEquals(JavaUtil.javaVersion < 9 ? "14 二月 2009 07:31:30 GMT" : "14 2月 2009 07:31:30 GMT", EasyDate.valueOf(baseDate).toGMTString());
+		assertEquals(JavaUtil.javaVersion < 9 ? "星期四, 28 二月 2013 15:59:59 GMT" : "周四, 28 2月 2013 15:59:59 GMT", d.toGMTNetString());
+		assertEquals(JavaUtil.javaVersion < 9 ? "13 二月 2009 23:31:30 GMT" : "13 2月 2009 23:31:30 GMT", EasyDate.valueOf(baseDate).toGMTString());
 		Locale.setDefault(defLocale);
 
 		assertEquals("20130205", EasyDate.toShortString(date));
@@ -639,6 +639,36 @@ public class EasyDateTest implements WithAssertions {
 		final long nowInMs = System.currentTimeMillis();
 		EasyDate easyDate = new EasyDate(nowInMs);
 		assertEquals(new java.sql.Time(nowInMs), easyDate.toTime());
+	}
+
+	@Test
+	public void timeZoneOffset_Negative() {
+		EasyDate d = new EasyDate(2013, 2, 5, 12, 0, 0).setTimeZoneOffset(-240);
+		assertEquals(-240, d.getTimeZoneOffset());
+		assertEquals("2013-02-05 00:00:00", d.toDateTimeString());
+	}
+
+	@Test
+	public void endOfWeek_CurrentDayIsLastDay_ShouldNotAddDays() {
+		EasyDate sunday = new EasyDate(2009, 2, 15, 0, 0, 0);
+		sunday.endOf(Calendar.DAY_OF_WEEK);
+		assertEqualsYmdHms(sunday, 2009, 2, 15, 23, 59, 59);
+		assertEquals(999, sunday.getMillisecond());
+	}
+
+	@Test
+	public void isSameAs_WeekOfYear_CrossMonth() {
+		long t1 = new EasyDate(2024, 1, 31, 12, 0, 0).getTime();
+		long t2 = new EasyDate(2024, 2, 1, 12, 0, 0).getTime();
+		assertTrue(EasyDate.isSameAs(t1, t2, Calendar.WEEK_OF_YEAR, TimeZone.getTimeZone("GMT+8")));
+	}
+
+	@Test
+	public void toString_DateFormat_ShouldNotMutateInput() {
+		SimpleDateFormat format = new SimpleDateFormat(EasyDate.DATE);
+		format.setTimeZone(TimeZone.getTimeZone("GMT+9"));
+		new EasyDate(2013, 2, 5).toString(format);
+		assertEquals(TimeZone.getTimeZone("GMT+9").getRawOffset(), format.getTimeZone().getRawOffset());
 	}
 
 	@Test

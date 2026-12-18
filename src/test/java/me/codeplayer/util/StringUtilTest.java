@@ -63,6 +63,17 @@ public class StringUtilTest implements WithAssertions {
 		// 将第3~倒数第二个字符替换为"***"
 		assertThat(StringUtil.replaceSubstring("helloworld", "***", 2, -1))
 				.isEqualTo("he***d");
+
+		assertThat(StringUtil.replaceSubstring("helloworld", "", 2, 5))
+				.isEqualTo("heworld");
+	}
+
+	@Test
+	public void splitWithMultiCharSeparator() {
+		assertThat(StringUtil.split("a::b::c", "::", String::valueOf))
+				.containsExactly("a", "b", "c");
+		assertThat(StringUtil.split("a,,b,,c", ",,", String::valueOf, false))
+				.containsExactly("a", "b", "c");
 	}
 
 	@Test

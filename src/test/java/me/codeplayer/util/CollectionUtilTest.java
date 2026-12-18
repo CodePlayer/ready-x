@@ -51,6 +51,10 @@ public class CollectionUtilTest implements WithAssertions {
 		assertThat(first).isEqualTo(4);
 
 		assertThat(CollectionUtil.getAny(ids)).isEqualTo(2);
+
+		assertThat(CollectionUtil.findFirst(ids, null)).isEqualTo(2);
+		assertThat(CollectionUtil.findFirst(CollectionUtil.asHashSet(1), null)).isEqualTo(1);
+		assertThat(CollectionUtil.findFirst(Collections.<Integer>emptyList(), null)).isNull();
 	}
 
 	@Test
