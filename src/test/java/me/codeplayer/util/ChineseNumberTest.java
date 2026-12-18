@@ -34,6 +34,11 @@ public class ChineseNumberTest implements WithAssertions {
 
 		assertThat(ChineseNumber.formatNumber(100200.01, false, FormatStyle.MONEY))
 				.isEqualTo("壹拾万零贰佰圆零壹分");
+
+		assertThat(ChineseNumber.formatNumber(-123, FormatStyle.LOWER_CASE))
+				.isEqualTo("负一百二十三");
+		assertThat(ChineseNumber.formatNumber(-1231200.23, false, FormatStyle.MONEY))
+				.isEqualTo("负壹佰贰拾叁万壹仟贰佰圆贰角叁分");
 	}
 
 }
