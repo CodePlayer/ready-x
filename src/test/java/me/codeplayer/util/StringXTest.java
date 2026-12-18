@@ -532,6 +532,11 @@ public class StringXTest implements WithAssertions {
 	}
 
 	@Test
+	public void replaceSubstringWithEmptyReplacement() {
+		assertThat(StringX.replaceSubstring("helloworld", "", 2, 5)).isEqualTo("heworld");
+	}
+
+	@Test
 	public void convertCharset_ValidInput_ConvertsCorrectly() {
 		final String source = "测试";
 		String input = new String(source.getBytes(StandardCharsets.UTF_16), StandardCharsets.ISO_8859_1);

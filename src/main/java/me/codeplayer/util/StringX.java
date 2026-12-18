@@ -708,7 +708,7 @@ public abstract class StringX {
 	 * @since 0.1.1
 	 */
 	public static String replaceSubstring(@Nullable String str, String replacement, int beginIndex, int endIndex) {
-		if (replacement == null || replacement.isEmpty()) {
+		if (replacement == null) {
 			return str;
 		}
 		final int length = length(str);
