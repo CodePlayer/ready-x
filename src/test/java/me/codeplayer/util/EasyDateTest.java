@@ -651,6 +651,15 @@ public class EasyDateTest implements WithAssertions {
 	}
 
 	@Test
+	public void endOfWeek_CurrentDayIsLastDay_ShouldNotAddDays() {
+		// 默认 firstDayOfWeek 为 MONDAY，周日是每周最后一天
+		EasyDate sunday = new EasyDate(2009, 2, 15, 0, 0, 0);
+		sunday.endOf(Calendar.DAY_OF_WEEK);
+		assertEqualsYmdHms(sunday, 2009, 2, 15, 23, 59, 59);
+		assertEquals(999, sunday.getMillisecond());
+	}
+
+	@Test
 	public void toTime_WithSpecificDate_ShouldReturnCorrectTime() {
 		EasyDate easyDate = new EasyDate(2009, 2, 14, 7, 31, 30);
 		java.sql.Time time = easyDate.toTime();
