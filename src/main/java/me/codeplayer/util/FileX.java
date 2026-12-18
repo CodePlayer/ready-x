@@ -216,10 +216,12 @@ public abstract class FileX {
 		// 如果没有传入单位，则自动识别
 		int shift = 0;
 		long unitBytes = 1;
-		long nextUnitBytes = unitBytes << 10;
-		while (fileSize >= nextUnitBytes) {
+		while (shift < FILE_UNITS.length - 1) {
+			final long nextUnitBytes = unitBytes << 10;
+			if (fileSize < nextUnitBytes) {
+				break;
+			}
 			unitBytes = nextUnitBytes;
-			nextUnitBytes <<= 10;
 			shift++;
 		}
 		return divide(fileSize, unitBytes, scale, roundingMode) + FILE_UNITS[shift];

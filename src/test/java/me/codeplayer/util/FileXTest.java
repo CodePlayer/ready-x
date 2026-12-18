@@ -612,6 +612,13 @@ public class FileXTest {
 	}
 
 	@Test
+	public void calcFileSize_LargeFileSize_ShouldNotLoopForever() {
+		assertEquals("1.00EB", FileX.calcFileSize(1L << 60, FileX.UNIT_AUTO));
+		assertDoesNotThrow(() -> FileX.calcFileSize(Long.MAX_VALUE, FileX.UNIT_AUTO));
+		assertDoesNotThrow(() -> FileX.calcFileSize(1L << 60, FileX.UNIT_AUTO, 2, RoundingMode.HALF_UP));
+	}
+
+	@Test
 	public void moveFile_MoveFailsAndNotOverridable_ThrowsException() throws IOException {
 		File src = createFile(tempDir, "source.txt");
 		File dest = createFile(tempDir, "destination.txt");
