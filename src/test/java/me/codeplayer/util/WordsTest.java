@@ -54,6 +54,9 @@ public class WordsTest implements WithAssertions {
 		assertEquals("PhP~~~Is~~~ThE~~~BeSt~~~LaNgUaGe", Words.from("PHP IS THE BEST LANGUAGE").convertCaseWithSep("~~~", wcd).toString());
 
 		assertEquals("hello_world_not_word", Words.from("hello", "World", null, "NOT", "worD").to(Words.SNAKE_CASE));
+
+		StringBuilder sb = new StringBuilder("prefix:");
+		assertEquals("prefix:", Words.from("").join(sb, ",").toString());
 	}
 
 }

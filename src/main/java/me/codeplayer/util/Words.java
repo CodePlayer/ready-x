@@ -82,7 +82,7 @@ public class Words {
 	public StringBuilder forEachAppend(@Nullable StringBuilder sb, BiConsumer<StringBuilder, Segment> appender) {
 		final int size = segments.size();
 		if (size == 0) {
-			return new StringBuilder(0);
+			return sb == null ? new StringBuilder(0) : sb;
 		}
 		if (sb == null) {
 			sb = new StringBuilder(segments.get(0).source.length() + size);
