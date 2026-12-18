@@ -89,7 +89,7 @@ public class JavaHelper {
 	 * 获取指定字符串的Unicode编码，例如："中国" 将返回 <code>"\ u4E2D\ u56FD"</code> <br>
 	 *
 	 * @param source 指定字符串不能为 null，否则将引发空指针异常
-	 * @param full 是否对全部字符都使用 Unicode 形式表示。以 "A" 为例， <code>true</code>将返回 "A"，否则输出 <code>"\ u0041"</code>
+	 * @param full 是否对全部字符都使用 Unicode 形式表示。以 "A" 为例， <code>true</code>将返回 <code>"\ u0041"</code>，否则返回 "A"
 	 * @param digitTable 将数值作为下标的进制转换字符映射表，形如 "0123456789ABCDEF" 的字符串
 	 * @throws NullPointerException 如果 source 或 digitTable 为 null
 	 */
@@ -112,7 +112,7 @@ public class JavaHelper {
 			}
 			final StringBuilder sb = new StringBuilder(sourceChars.length * 3);
 			for (char ch : sourceChars) {
-				if (ch > 0x80) { // 非 ASCII 字符转为 \\uXXXX
+				if (ch >= 0x80) { // 非 ASCII 字符转为 \\uXXXX
 					sb.append("\\u");
 					sb.append(charTable[(ch >> 12) & 0xF]);
 					sb.append(charTable[(ch >> 8) & 0xF]);
