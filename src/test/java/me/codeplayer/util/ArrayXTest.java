@@ -51,6 +51,13 @@ public class ArrayXTest {
 	}
 
 	@Test
+	public void join_InitialCapacityIncludesDelimiterLength() {
+		StringBuilder sb = ArrayX.join(null, new int[] { 1, 2, 3 }, ",");
+		assertEquals(3 * (8 + 1) + 2, sb.capacity());
+		assertEquals("1,2,3", sb.toString());
+	}
+
+	@Test
 	public void join_EmptyArray_ReturnsEmptyStringBuilder() {
 		int[] array = {};
 		StringBuilder sb = new StringBuilder();

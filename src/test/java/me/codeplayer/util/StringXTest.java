@@ -22,6 +22,7 @@ public class StringXTest implements WithAssertions {
 	public void unicode() {
 		// 将字符串转为Unicode码
 		assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> StringX.unicode(null));
+		assertThat(StringX.unicode("")).isEmpty();
 		assertThat(StringX.unicode("中国")).isEqualTo("\\u4E2D\\u56FD");
 		assertThat(StringX.unicode("张三丰")).isEqualTo("\\u5F20\\u4E09\\u4E30");
 		assertThat(StringX.unicode("ABCD")).isEqualTo("\\u0041\\u0042\\u0043\\u0044");
@@ -32,6 +33,7 @@ public class StringXTest implements WithAssertions {
 	public void fastUnicode() {
 		// 将字符串转为 Unicode 码，与 unicode() 相比，性能更优异
 		assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> StringX.fastUnicode(null));
+		assertThat(StringX.fastUnicode("")).isEmpty();
 		assertThat(StringX.fastUnicode("中国")).isEqualTo("\\u4E2D\\u56FD");
 		assertThat(StringX.fastUnicode("中国ABC")).isEqualTo("\\u4E2D\\u56FDABC");
 		assertThat(StringX.fastUnicode("张三丰")).isEqualTo("\\u5F20\\u4E09\\u4E30");

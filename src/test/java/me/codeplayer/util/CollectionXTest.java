@@ -696,6 +696,30 @@ public class CollectionXTest implements WithAssertions {
 	}
 
 	@Test
+	public void toCollection_AllowNullTrue_InitialCapacityBasedOnInputSize() {
+		List<String> items = Arrays.asList("a", null, "b");
+		int[] capacity = new int[1];
+		ArrayList<String> result = CollectionX.toCollection(items, FunctionX.identity(), true, size -> {
+			capacity[0] = size;
+			return new ArrayList<>(size);
+		});
+		assertThat(result).containsExactly("a", null, "b");
+		assertThat(capacity[0]).isEqualTo(items.size());
+	}
+
+	@Test
+	public void toCollection_AllowNullFalse_InitialCapacityUsesDefault() {
+		List<String> items = Arrays.asList("a", null, "b");
+		int[] capacity = new int[1];
+		ArrayList<String> result = CollectionX.toCollection(items, FunctionX.identity(), false, size -> {
+			capacity[0] = size;
+			return new ArrayList<>(size);
+		});
+		assertThat(result).containsExactly("a", "b");
+		assertThat(capacity[0]).isEqualTo(10);
+	}
+
+	@Test
 	public void toSet_NullCollection_ReturnsNull() {
 		assertThat(CollectionX.toSet(null, Function.identity())).isNull();
 
