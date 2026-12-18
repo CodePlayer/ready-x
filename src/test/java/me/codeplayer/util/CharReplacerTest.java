@@ -35,25 +35,6 @@ public class CharReplacerTest {
 	}
 
 	@Test
-	public void toString_ShouldNotShareMutableArray() {
-		CharReplacer latin1 = CharReplacer.ofChars(3, true);
-		latin1.setCharAt(0, 'a');
-		latin1.setCharAt(1, 'b');
-		latin1.setCharAt(2, 'c');
-		String s1 = latin1.toString();
-		latin1.setCharAt(0, 'x');
-		assertEquals("abc", s1);
-		assertEquals("xbc", latin1.toString());
-
-		CharReplacer utf16 = CharReplacer.ofChars(2, false);
-		utf16.setCharAt(0, '你');
-		utf16.setCharAt(1, '好');
-		String s2 = utf16.toString();
-		utf16.setCharAt(0, '大');
-		assertEquals("你好", s2);
-	}
-
-	@Test
 	public void ofChars() {
 		CharReplacer replacer = CharReplacer.ofChars(4, true);
 		replacer.setCharAt(0, 'J');

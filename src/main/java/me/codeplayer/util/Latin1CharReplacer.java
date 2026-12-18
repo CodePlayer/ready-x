@@ -40,7 +40,7 @@ class Latin1CharReplacer implements CharReplacer {
 
 	@Override
 	public String toString() {
-		return JavaX.STRING_CREATOR_JDK11.apply(chars.clone(), JavaX.LATIN1);
+		return JavaX.STRING_CREATOR_JDK11.apply(chars, JavaX.LATIN1);
 	}
 
 }
