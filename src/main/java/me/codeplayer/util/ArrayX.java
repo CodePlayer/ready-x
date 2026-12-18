@@ -40,7 +40,7 @@ public abstract class ArrayX {
 			return sb;
 		}
 		if (sb == null) {
-			sb = new StringBuilder(((length + delimiter.length()) << 3) + 2);
+			sb = new StringBuilder(length * (8 + delimiter.length()) + 2);
 		}
 		doJoin(sb, array, delimiter, length);
 		return sb;
