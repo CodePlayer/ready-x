@@ -73,6 +73,10 @@ public class StringUtilTest implements WithAssertions {
 		assertThat(StringUtil.escapeSQLLike("a'b_c%d;e", false)).isEqualTo("a\\'b\\_c\\%d\\;e");
 		assertThat(StringUtil.escapeSQLLike("a\\b", false)).isEqualTo("a\\\\b");
 		assertThat(StringUtil.escapeSQLLike("abc", true)).isEqualTo("%abc%");
+		assertThat(StringUtil.escapeSQLLike("a!b%c_d", '!', false)).isEqualTo("a!!b!%c!_d");
+		assertThat(StringUtil.escapeSQLLike("a!b%c_d", '!', true)).isEqualTo("%a!!b!%c!_d%");
+		assertThat(StringUtil.escapeSQLLike("a'b", '!', false)).isEqualTo("a!'b");
+		assertThat(StringUtil.escapeSQLLike("a\\b", '!', false)).isEqualTo("a\\b");
 	}
 
 	@Test

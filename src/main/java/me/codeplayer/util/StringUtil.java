@@ -895,7 +895,7 @@ public abstract class StringUtil {
 		}
 		for (int i = 0; i < strLength; i++) {
 			final char ch = likeStr.charAt(i);
-			if (ch == '\\' || ch == '\'' || ch == '_' || ch == '%' || ch == ';') {
+			if (ch == escapeChar || ch == '\'' || ch == '_' || ch == '%' || ch == ';') {
 				sb.append(escapeChar);
 			}
 			sb.append(ch);
