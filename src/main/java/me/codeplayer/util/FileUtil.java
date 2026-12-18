@@ -908,31 +908,19 @@ public abstract class FileUtil {
 	/**
 	 * 读取指定的文件内容
 	 *
-	 * @return 返回文件内容字符串，内部换行符为'\n'
+	 * @return 返回文件的完整内容字符串（保留原始换行符）
 	 * @since 0.3.1
 	 */
 	public static String readContent(File file) throws IOException {
 		checkReadable(file);
-		final long length = (file.length() >>> 3) + 1;
-		final int capacity = (int) Math.min(length, 1 << 20);
-		final StringBuilder sb = new StringBuilder(capacity);
-		try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
-			String line = reader.readLine();
-			if (line != null) {
-				sb.append(line);
-			}
-			while ((line = reader.readLine()) != null) {
-				sb.append('\n').append(line);
-			}
-		}
-		return sb.toString();
+		return JavaUtil.newString(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
 	}
 
 	/**
 	 * 读取指定的文件内容
 	 *
 	 * @param inClassPath 是否相对于 classpath 类路径下
-	 * @return 返回文件内容字符串，内部换行符为'\n'
+	 * @return 返回文件的完整内容字符串（保留原始换行符）
 	 * @since 0.3.1
 	 */
 	public static String readContent(String pathname, boolean inClassPath) throws IOException {
@@ -970,8 +958,9 @@ public abstract class FileUtil {
 	 */
 	public static void writeContent(File file, final String data, boolean append) throws IOException {
 		ensureParentDirExists(file);
-		try (Writer writer = new OutputStreamWriter(new FileOutputStream(file, append), StandardCharsets.UTF_8)) {
-			writer.write(data);
+		final byte[] bytes = JavaUtil.getUtf8Bytes(data);
+		try (FileOutputStream fos = new FileOutputStream(file, append)) {
+			fos.write(bytes);
 		}
 	}
 

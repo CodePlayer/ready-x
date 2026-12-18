@@ -47,6 +47,30 @@ public class FileUtilTest {
 	}
 
 	@Test
+	public void readWriteContent_RawContentAndEncoding() throws IOException {
+		File file = tempDir.resolve("text.txt").toFile();
+
+		FileUtil.writeContent(file, "", false);
+		assertEquals("", FileUtil.readContent(file));
+
+		FileUtil.writeContent(file, "中文内容", false);
+		assertEquals("中文内容", FileUtil.readContent(file));
+
+		FileUtil.writeContent(file, "a\r\nb\rc\n", false);
+		assertEquals("a\r\nb\rc\n", FileUtil.readContent(file));
+
+		FileUtil.writeContent(file, "a\n", false);
+		assertEquals("a\n", FileUtil.readContent(file));
+
+		FileUtil.writeContent(file, "a\n\n", false);
+		assertEquals("a\n\n", FileUtil.readContent(file));
+
+		FileUtil.writeContent(file, "a", false);
+		FileUtil.writeContent(file, "b", true);
+		assertEquals("ab", FileUtil.readContent(file));
+	}
+
+	@Test
 	public void copyFile() throws IOException {
 		// prepare
 		final String filename = "hello.txt";
