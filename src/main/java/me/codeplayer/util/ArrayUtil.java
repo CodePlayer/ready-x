@@ -40,7 +40,7 @@ public abstract class ArrayUtil {
 			return sb;
 		}
 		if (sb == null) {
-			sb = new StringBuilder(((length + delimiter.length()) << 3) + 2);
+			sb = new StringBuilder(length * (8 + delimiter.length()) + 2);
 		}
 		doJoin(sb, array, delimiter, length);
 		return sb;
@@ -191,7 +191,7 @@ public abstract class ArrayUtil {
 				sb.append("[]");
 			} else {
 				if (sb == null) {
-					sb = new StringBuilder(length << 3);
+					sb = new StringBuilder((length << 3) + 4);
 				}
 				sb.append('[');
 				toFinalString(sb, Array.get(array, 0));
@@ -604,7 +604,7 @@ public abstract class ArrayUtil {
 		if (items == null) {
 			return null;
 		}
-		final C values = creator.apply(allowNull ? 10 : items.length);
+		final C values = creator.apply(allowNull ? items.length : 10);
 		for (E t : items) {
 			R val = converter.apply(t);
 			if (allowNull || val != null) {

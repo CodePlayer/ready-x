@@ -222,6 +222,21 @@ public class ArrayUtilTest {
 	}
 
 	/**
+	 * 测试 toCollection 方法 - allowNull 为 true 时按输入数组长度预分配容量
+	 */
+	@Test
+	public void toCollectionWhenAllowNullIsTrue_InitialCapacityBasedOnInputLength() {
+		String[] input = { "a", null, "b" };
+		int[] capacity = new int[1];
+		ArrayList<String> result = ArrayUtil.toCollection(size -> {
+			capacity[0] = size;
+			return new ArrayList<>(size);
+		}, Function.identity(), true, input);
+		assertEquals(3, result.size());
+		assertEquals(input.length, capacity[0]);
+	}
+
+	/**
 	 * 测试 toCollection 方法 - 当 allowNull 为 false 时，应过滤掉 null 值
 	 */
 	@Test
@@ -231,6 +246,35 @@ public class ArrayUtilTest {
 		assertEquals(2, result.size());
 		assertEquals("a", result.get(0));
 		assertEquals("b", result.get(1));
+	}
+
+	/**
+	 * 测试 toCollection 方法 - allowNull 为 false 时使用默认初始容量
+	 */
+	@Test
+	public void toCollectionWhenAllowNullIsFalse_InitialCapacityUsesDefault() {
+		String[] input = { "a", null, "b" };
+		int[] capacity = new int[1];
+		ArrayList<String> result = ArrayUtil.toCollection(size -> {
+			capacity[0] = size;
+			return new ArrayList<>(size);
+		}, Function.identity(), false, input);
+		assertEquals(2, result.size());
+		assertEquals(10, capacity[0]);
+	}
+
+	/**
+	 * 测试 toFinalString 方法 - 非空数组初始容量包含括号预留空间
+	 */
+	@Test
+	public void toFinalString_NonEmptyArray_InitialCapacityIncludesBracketsOverhead() {
+		StringBuilder result = ArrayUtil.toFinalString(null, new int[] { 1, 2, 3 });
+		assertEquals((3 << 3) + 4, result.capacity());
+		assertEquals("[1, 2, 3]", result.toString());
+
+		StringBuilder single = ArrayUtil.toFinalString(null, new int[] { 1 });
+		assertEquals((1 << 3) + 4, single.capacity());
+		assertEquals("[1]", single.toString());
 	}
 
 	/**
