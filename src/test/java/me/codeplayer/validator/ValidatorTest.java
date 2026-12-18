@@ -227,6 +227,20 @@ public class ValidatorTest {
 	}
 
 	@Test
+	void applyWithoutSetterUpdatesValue() {
+		Validator<String, String> validator = Validator.valueOf("abc")
+				.apply(String::toUpperCase)
+				.asserts(val -> "ABC".equals(val), "值未更新");
+		assertTrue(validator.isOK());
+
+		Validator<String, String> silentValidator = Validator.valueOf("abc")
+				.silent()
+				.apply(String::toUpperCase)
+				.asserts(val -> "ABC".equals(val), "值未更新");
+		assertTrue(silentValidator.isOK());
+	}
+
+	@Test
 	public void validatePropertyAccessor_ErrorMsg() {
 		assertThrows(IllegalArgumentException.class, () -> {
 			Book book = new Book(null, "The Old Man and the Sea", "12345", "978-3-16-148410-0  ", 100, BigDecimal.valueOf(28.8));

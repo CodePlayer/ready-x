@@ -113,8 +113,11 @@ public class Validator<T, R> implements PropertyAccessor<T, R> {
 			} else {
 				val = callback.apply(val);
 			}
-			if (setter != null && val != this.val) {
-				setter.accept(bean, this.val = val);
+			if (val != this.val) {
+				this.val = val;
+				if (setter != null) {
+					setter.accept(bean, val);
+				}
 			}
 		}
 		return this;
