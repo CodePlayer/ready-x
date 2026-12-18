@@ -485,6 +485,38 @@ public class EasyDateTest implements WithAssertions {
 	}
 
 	@Test
+	public void calcDifference_RoundingModes() {
+		final EasyDate base = new EasyDate(2024, 1, 1, 0, 0, 0);
+
+		final EasyDate d1 = new EasyDate(2024, 1, 1, 0, 0, 2, 500);
+		assertEquals(3, d1.calcDifference(base, Calendar.SECOND, RoundingMode.HALF_UP));
+		assertEquals(2, d1.calcDifference(base, Calendar.SECOND, RoundingMode.HALF_DOWN));
+		assertEquals(2, d1.calcDifference(base, Calendar.SECOND, RoundingMode.HALF_EVEN));
+		assertEquals(2, d1.calcDifference(base, Calendar.SECOND, RoundingMode.DOWN));
+		assertEquals(3, d1.calcDifference(base, Calendar.SECOND, RoundingMode.UP));
+		assertEquals(3, d1.calcDifference(base, Calendar.SECOND, RoundingMode.CEILING));
+		assertEquals(2, d1.calcDifference(base, Calendar.SECOND, RoundingMode.FLOOR));
+		assertThrows(ArithmeticException.class, () -> d1.calcDifference(base, Calendar.SECOND, RoundingMode.UNNECESSARY));
+
+		final EasyDate d2 = new EasyDate(2024, 1, 1, 0, 0, 3, 500);
+		assertEquals(4, d2.calcDifference(base, Calendar.SECOND, RoundingMode.HALF_UP));
+		assertEquals(3, d2.calcDifference(base, Calendar.SECOND, RoundingMode.HALF_DOWN));
+		assertEquals(4, d2.calcDifference(base, Calendar.SECOND, RoundingMode.HALF_EVEN));
+
+		assertEquals(-4, base.calcDifference(d2, Calendar.SECOND, RoundingMode.HALF_UP));
+		assertEquals(-3, base.calcDifference(d2, Calendar.SECOND, RoundingMode.HALF_DOWN));
+		assertEquals(-4, base.calcDifference(d2, Calendar.SECOND, RoundingMode.HALF_EVEN));
+		assertEquals(-3, base.calcDifference(d2, Calendar.SECOND, RoundingMode.DOWN));
+		assertEquals(-4, base.calcDifference(d2, Calendar.SECOND, RoundingMode.UP));
+		assertEquals(-3, base.calcDifference(d2, Calendar.SECOND, RoundingMode.CEILING));
+		assertEquals(-4, base.calcDifference(d2, Calendar.SECOND, RoundingMode.FLOOR));
+		assertThrows(ArithmeticException.class, () -> base.calcDifference(d2, Calendar.SECOND, RoundingMode.UNNECESSARY));
+
+		EasyDate exact = new EasyDate(2024, 1, 1, 0, 0, 2, 0);
+		assertEquals(2, exact.calcDifference(base, Calendar.SECOND, RoundingMode.UNNECESSARY));
+	}
+
+	@Test
 	public void calcDifference_SameDate_ShouldReturnZero() {
 		EasyDate date = new EasyDate(BASE_TIME);
 		assertEquals(0, date.calcDifference(new EasyDate(BASE_TIME)));

@@ -736,8 +736,41 @@ public class EasyDate implements Comparable<Object>, Cloneable, Serializable {
 						throw new IllegalArgumentException("Cannot round to " + diff + " because rounding mode " + roundingMode + " is not supported");
 				}
 			default:
-				long unit = getMillisOfUnit(field);
-				return Arith.toBigDecimal(diff).divide(Arith.toBigDecimal(unit), 0, roundingMode).longValue();
+				final long unit = getMillisOfUnit(field);
+				final long quotient = diff / unit;
+				final long remainder = diff % unit;
+				if (remainder == 0) {
+					return quotient;
+				}
+				final int sign = remainder > 0 ? 1 : -1;
+				final long absRemainder = remainder > 0 ? remainder : -remainder;
+				switch (roundingMode) {
+					case DOWN:
+						return quotient;
+					case UP:
+						return quotient + sign;
+					case CEILING:
+						return remainder > 0 ? quotient + 1 : quotient;
+					case FLOOR:
+						return remainder < 0 ? quotient - 1 : quotient;
+					case HALF_UP:
+						return absRemainder * 2 >= unit ? quotient + sign : quotient;
+					case HALF_DOWN:
+						return absRemainder * 2 > unit ? quotient + sign : quotient;
+					case HALF_EVEN: {
+						final long twice = absRemainder * 2;
+						if (twice > unit) {
+							return quotient + sign;
+						}
+						if (twice < unit) {
+							return quotient;
+						}
+						return (quotient & 1L) == 0 ? quotient : quotient + sign;
+					}
+					case UNNECESSARY:
+					default:
+						throw new ArithmeticException("Rounding necessary");
+				}
 		}
 	}
 
