@@ -271,6 +271,17 @@ public class CollectionXTest implements WithAssertions {
 	}
 
 	@Test
+	public void toMap_Varargs_InitialCapacityBasedOnPairCount() {
+		int[] capacity = new int[1];
+		Map<String, Integer> map = CollectionX.toMap(cap -> {
+			capacity[0] = cap;
+			return new HashMap<>(cap);
+		}, "key1", 1, "key2", 2);
+		assertThat(map).containsEntry("key1", 1).containsEntry("key2", 2);
+		assertEquals(CollectionX.mapInitialCapacity(2), capacity[0]);
+	}
+
+	@Test
 	public void toMap_DuplicateKeys_ReturnsMapWithLastValue() {
 		Map<String, Integer> map = CollectionX.toMap(HashMap::new, "key", 1, "key", 2);
 		assertThat(map).containsEntry("key", 2);

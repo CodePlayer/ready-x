@@ -479,7 +479,7 @@ public abstract class CollectionX {
 	 * @param elements 可变参数形式的元素数组
 	 */
 	public static <K, V, M extends Map<K, V>> M toMap(IntFunction<M> newMap, Object... elements) {
-		M map = newMap.apply(mapInitialCapacity(elements.length));
+		M map = newMap.apply(mapInitialCapacity(elements.length >> 1));
 		putAllRaw(map, elements);
 		return map;
 	}
@@ -635,7 +635,7 @@ public abstract class CollectionX {
 	/**
 	 * 将指定的数据集合转为 Map 集合
 	 *
-	 * @param newMap Map 构造器，int 参数为 Map 构造方法的 initialCapacity 参数
+	 * @param newMap Map 构造器，int 参数为 Map 构造方法的 initialCapacity 参数（例如 {@code HashMap::new}），不要传入以实际存储容量为参数语义的工厂方法（如 {@link #newHashMap(int)}）
 	 * @param items 需要放入 Map 集合的数据集合
 	 * @param keyMapper Map 的 {@code Entry.key} 转换器
 	 * @param valueMapper Map 的 {@code Entry.value} 转换器
@@ -653,6 +653,21 @@ public abstract class CollectionX {
 	}
 
 	/**
+	 * 将指定的数据集合转为 Map 集合，其中 {@code newMap} 接收的参数为预期的实际存储容量
+	 */
+	private static <E, K, V, M extends Map<K, V>> M toMapByActualSize(@Nullable final Iterable<E> items, final Function<? super E, K> keyMapper,
+	                                                                  final Function<? super E, V> valueMapper, final IntFunction<M> newMap) {
+		final int size = items instanceof Collection ? ((Collection<E>) items).size() : 0;
+		final M map = newMap.apply(size > 0 ? size : 16);
+		if (items != null) {
+			for (E e : items) {
+				map.put(keyMapper.apply(e), valueMapper.apply(e));
+			}
+		}
+		return map;
+	}
+
+	/**
 	 * 将指定的数据集合转为 HashMap 集合
 	 *
 	 * @param items 需要放入 Map 集合的数据集合
@@ -660,13 +675,13 @@ public abstract class CollectionX {
 	 * @param valueMapper Map 的 {@code Entry.value} 转换器
 	 */
 	public static <E, K, V> HashMap<K, V> toHashMap(@Nullable final Iterable<E> items, final Function<? super E, K> keyMapper, final Function<? super E, V> valueMapper) {
-		return toMap(CollectionX::newHashMap, items, keyMapper, valueMapper);
+		return toMapByActualSize(items, keyMapper, valueMapper, CollectionX::newHashMap);
 	}
 
 	/**
 	 * 构造一个可以实际存储指定容量的 HashMap
 	 *
-	 * @param size 预期的实际存储容量
+	 * @param size 预期的实际存储容量（并非 HashMap 构造方法的 initialCapacity 参数）
 	 */
 	public static <K, V> HashMap<K, V> newHashMap(final int size) {
 		if (size > 6 && size <= 12 || size == 0) {
@@ -680,7 +695,7 @@ public abstract class CollectionX {
 	/**
 	 * 构造一个可以实际存储指定容量的 LinkedHashMap
 	 *
-	 * @param size 预期的实际存储容量
+	 * @param size 预期的实际存储容量（并非 LinkedHashMap 构造方法的 initialCapacity 参数）
 	 */
 	public static <K, V> LinkedHashMap<K, V> newLinkedHashMap(final int size) {
 		if (size > 6 && size <= 12 || size == 0) {
@@ -694,7 +709,7 @@ public abstract class CollectionX {
 	/**
 	 * 构造一个可以实际存储指定容量的 HashSet
 	 *
-	 * @param size 预期的实际存储容量
+	 * @param size 预期的实际存储容量（并非 HashSet 构造方法的 initialCapacity 参数）
 	 */
 	public static <K> HashSet<K> newHashSet(int size) {
 		if (size > 6 && size <= 12 || size == 0) {
@@ -708,7 +723,7 @@ public abstract class CollectionX {
 	/**
 	 * 构造一个可以实际存储指定容量的 HashSet
 	 *
-	 * @param size 预期的实际存储容量
+	 * @param size 预期的实际存储容量（并非 LinkedHashSet 构造方法的 initialCapacity 参数）
 	 */
 	public static <K> LinkedHashSet<K> newLinkedHashSet(int size) {
 		if (size > 6 && size <= 12 || size == 0) {
@@ -731,7 +746,7 @@ public abstract class CollectionX {
 	/**
 	 * 将指定的数据集合转为 Map 集合
 	 *
-	 * @param newMap Map 构造器，int 参数为 Map 构造方法的 initialCapacity 参数
+	 * @param newMap Map 构造器，int 参数为 Map 构造方法的 initialCapacity 参数（例如 {@code HashMap::new}），不要传入以实际存储容量为参数语义的工厂方法（如 {@link #newHashMap(int)}）
 	 * @param items 需要放入 Map 集合的数据集合
 	 * @param keyMapper Map 的 {@code Entry.key} 转换器
 	 */
@@ -746,7 +761,7 @@ public abstract class CollectionX {
 	 * @param keyMapper Map 的 {@code Entry.key} 转换器
 	 */
 	public static <K, V> HashMap<K, V> toHashMap(@Nullable final Iterable<V> items, final Function<? super V, K> keyMapper) {
-		return toMap(CollectionX::newHashMap, items, keyMapper);
+		return toHashMap(items, keyMapper, FunctionX.identity());
 	}
 
 	/**
@@ -909,7 +924,7 @@ public abstract class CollectionX {
 		if (c == null) {
 			return null;
 		}
-		final C values = creator.apply(allowNull ? 10 : c.size());
+		final C values = creator.apply(allowNull ? c.size() : 10);
 		for (E t : c) {
 			R val = converter.apply(t);
 			if (allowNull || val != null) {
