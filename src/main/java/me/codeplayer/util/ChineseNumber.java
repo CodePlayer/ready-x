@@ -117,10 +117,9 @@ public class ChineseNumber {
 	}
 
 	private static int digit(final char ch) {
-		if (ch >= '0' && ch <= '9') {
-			return ch - '0';
-		}
-		return Character.digit(ch, 10);
+		return ch >= '0' && ch <= '9'
+				? ch - '0'
+				: Character.digit(ch, 10);
 	}
 
 	/**
