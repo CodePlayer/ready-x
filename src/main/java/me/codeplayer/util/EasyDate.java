@@ -1075,8 +1075,9 @@ public class EasyDate implements Comparable<Object>, Cloneable, Serializable {
 	 * @since 0.3
 	 */
 	public EasyDate setTimeZoneOffset(int inMinutes) {
-		StringBuilder timeZoneID = new StringBuilder(10).append("GMT").append((inMinutes > 0 ? '+' : '-')).append(inMinutes / 60);
-		int min = inMinutes % 60;
+		final long abs = Math.abs((long) inMinutes);
+		StringBuilder timeZoneID = new StringBuilder(10).append("GMT").append((inMinutes < 0 ? '-' : '+')).append(abs / 60);
+		int min = (int) (abs % 60);
 		if (min > 0) {
 			timeZoneID.append(':');
 			if (min < 10) {

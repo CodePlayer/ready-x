@@ -644,6 +644,13 @@ public class EasyDateTest implements WithAssertions {
 	}
 
 	@Test
+	public void timeZoneOffset_Negative() {
+		EasyDate d = new EasyDate(2013, 2, 5, 12, 0, 0).setTimeZoneOffset(-240);
+		assertEquals(-240, d.getTimeZoneOffset());
+		assertEquals("2013-02-05 00:00:00", d.toDateTimeString());
+	}
+
+	@Test
 	public void toTime_WithSpecificDate_ShouldReturnCorrectTime() {
 		EasyDate easyDate = new EasyDate(2009, 2, 14, 7, 31, 30);
 		java.sql.Time time = easyDate.toTime();
