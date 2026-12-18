@@ -868,7 +868,14 @@ public abstract class FileX {
 			pathname = '/' + pathname;
 		}
 		java.net.URL resource = FileX.class.getResource(pathname);
-		return resource == null ? null : new File(resource.getPath());
+		if (resource == null) {
+			return null;
+		}
+		try {
+			return Paths.get(resource.toURI()).toFile();
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	/**
