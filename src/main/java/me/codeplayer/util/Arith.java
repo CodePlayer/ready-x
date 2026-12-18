@@ -718,7 +718,7 @@ public class Arith {
 			}
 			final Number n = (Number) value;
 			long val = n.longValue();
-			if (val != Long.MAX_VALUE && val == n.doubleValue()) {
+			if (val == n.doubleValue() && val != Long.MAX_VALUE) {
 				return new Arith(val);
 			}
 		} else if (value instanceof Boolean) {
@@ -743,7 +743,7 @@ public class Arith {
 	 */
 	public static BigDecimal toBigDecimal(double val) {
 		final long n = (long) val;
-		return n != Long.MAX_VALUE && n == val ? toBigDecimal(n) : BigDecimal.valueOf(val);
+		return n == val && n != Long.MAX_VALUE ? toBigDecimal(n) : BigDecimal.valueOf(val);
 	}
 
 	/**
