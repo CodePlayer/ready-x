@@ -524,6 +524,14 @@ public class StringXTest implements WithAssertions {
 	}
 
 	@Test
+	public void splitWithMultiCharSeparator() {
+		assertThat(StringX.split("a::b::c", "::", String::valueOf))
+				.containsExactly("a", "b", "c");
+		assertThat(StringX.split("a,,b,,c", ",,", String::valueOf, false))
+				.containsExactly("a", "b", "c");
+	}
+
+	@Test
 	public void convertCharset_ValidInput_ConvertsCorrectly() {
 		final String source = "测试";
 		String input = new String(source.getBytes(StandardCharsets.UTF_16), StandardCharsets.ISO_8859_1);

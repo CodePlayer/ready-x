@@ -1510,7 +1510,7 @@ public abstract class StringX {
 		// ",,"
 		while ((pos = str.indexOf(sep, start)) != -1) {
 			addPartToList(str, mapper, filter, list, start, pos);
-			start = pos + 1;
+			start = pos + sep.length();
 		}
 		if (start < length) { // ignore trailing separator, LIKE String.split()
 			addPartToList(str, mapper, filter, list, start, length);
