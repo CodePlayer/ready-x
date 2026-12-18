@@ -1,7 +1,5 @@
 package me.codeplayer.util;
 
-import java.util.Arrays;
-
 /**
  * 为不同 Java 版本进行 multi-release 适配的 Java 辅助工具类
  */
@@ -99,17 +97,49 @@ public class JavaHelper {
 		if (!source.isEmpty()) {
 			final boolean latin1 = JavaUtil.STRING_CODER.applyAsInt(source) == JavaUtil.LATIN1;
 			final byte[] bytes = JavaUtil.STRING_VALUE.apply(source);
-			if (!full && latin1 && JavaUtil.isASCII(bytes)) {
+			if (full) {
+				final int length = source.length();
+				final byte[] charTable = JavaUtil.STRING_VALUE.apply(digitTable);
+				final byte[] chars = new byte[length * 6];
+				int pos = 0;
+				for (int i = 0; i < length; i++) {
+					final int ch = latin1 ? bytes[i] & 0xFF : source.charAt(i);
+					chars[pos++] = '\\';
+					chars[pos++] = 'u';
+					chars[pos++] = charTable[(ch >> 12) & 0xF];
+					chars[pos++] = charTable[(ch >> 8) & 0xF];
+					chars[pos++] = charTable[(ch >> 4) & 0xF];
+					chars[pos++] = charTable[ch & 0xF];
+				}
+				return JavaUtil.STRING_CREATOR_JDK11.apply(chars, JavaUtil.LATIN1);
+			}
+			if (latin1 && JavaUtil.isASCII(bytes)) {
 				return source;
 			}
-			final byte[] charTable = JavaUtil.STRING_VALUE.apply(digitTable);
 			final int length = source.length();
+			final byte[] charTable = JavaUtil.STRING_VALUE.apply(digitTable);
+			int nonAsciiCount = 0;
+			if (latin1) {
+				for (int i = 0; i < length; i++) {
+					if (bytes[i] < 0) {
+						nonAsciiCount++;
+					}
+				}
+			} else {
+				for (int i = 0; i < length; i++) {
+					if (source.charAt(i) >= 0x80) {
+						nonAsciiCount++;
+					}
+				}
+			}
+			if (nonAsciiCount == 0) {
+				return source;
+			}
+			final byte[] chars = new byte[length + nonAsciiCount * 5];
 			int pos = 0;
-			byte[] chars = new byte[length * 6];
 			for (int i = 0; i < length; i++) {
-				int ch = latin1 ? bytes[i] & 0xFF
-						: source.charAt(i);
-				if (full || ch >= 0x80) { // 非 ASCII 字符必须转为 \\uXXXX
+				final int ch = latin1 ? bytes[i] & 0xFF : source.charAt(i);
+				if (ch >= 0x80) { // 非 ASCII 字符必须转为 \\uXXXX
 					chars[pos++] = '\\';
 					chars[pos++] = 'u';
 					chars[pos++] = charTable[(ch >> 12) & 0xF];
@@ -119,9 +149,6 @@ public class JavaHelper {
 				} else {
 					chars[pos++] = (byte) ch;
 				}
-			}
-			if (pos < chars.length) {
-				chars = Arrays.copyOfRange(chars, 0, pos);
 			}
 			return JavaUtil.STRING_CREATOR_JDK11.apply(chars, JavaUtil.LATIN1);
 		}

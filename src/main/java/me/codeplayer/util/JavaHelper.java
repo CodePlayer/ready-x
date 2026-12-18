@@ -97,8 +97,9 @@ public class JavaHelper {
 		if (!source.isEmpty()) {// 由于转换出来的字节数组前两位属于UNICODE固定标记，因此要过滤掉
 			final char[] sourceChars = JavaUtil.getCharArray(source),
 					charTable = JavaUtil.getCharArray(digitTable);
+			final int length = sourceChars.length;
 			if (full) {
-				final char[] chars = new char[sourceChars.length * 6];
+				final char[] chars = new char[length * 6];
 				int c = 0;
 				for (char ch : sourceChars) {
 					chars[c++] = '\\';
@@ -110,19 +111,30 @@ public class JavaHelper {
 				}
 				return JavaUtil.STRING_CREATOR_JDK8.apply(chars, Boolean.TRUE);
 			}
-			final StringBuilder sb = new StringBuilder(sourceChars.length * 3);
+			int nonAsciiCount = 0;
 			for (char ch : sourceChars) {
-				if (ch >= 0x80) { // 非 ASCII 字符转为 \\uXXXX
-					sb.append("\\u");
-					sb.append(charTable[(ch >> 12) & 0xF]);
-					sb.append(charTable[(ch >> 8) & 0xF]);
-					sb.append(charTable[(ch >> 4) & 0xF]);
-					sb.append(charTable[ch & 0xF]);
-				} else { // ASCII 直接保留
-					sb.append(ch);
+				if (ch >= 0x80) {
+					nonAsciiCount++;
 				}
 			}
-			return sb.toString();
+			if (nonAsciiCount == 0) {
+				return source;
+			}
+			final char[] chars = new char[length + nonAsciiCount * 5];
+			int c = 0;
+			for (char ch : sourceChars) {
+				if (ch >= 0x80) { // 非 ASCII 字符转为 \\uXXXX
+					chars[c++] = '\\';
+					chars[c++] = 'u';
+					chars[c++] = charTable[(ch >> 12) & 0xF];
+					chars[c++] = charTable[(ch >> 8) & 0xF];
+					chars[c++] = charTable[(ch >> 4) & 0xF];
+					chars[c++] = charTable[ch & 0xF];
+				} else { // ASCII 直接保留
+					chars[c++] = ch;
+				}
+			}
+			return JavaUtil.STRING_CREATOR_JDK8.apply(chars, Boolean.TRUE);
 		}
 		return "";
 	}
