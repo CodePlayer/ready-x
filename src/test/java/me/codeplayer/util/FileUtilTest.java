@@ -71,6 +71,22 @@ public class FileUtilTest {
 	}
 
 	@Test
+	public void writeStream_FileChannels_ShouldNotCloseStreamsAndRespectPosition() throws IOException {
+		File source = tempDir.resolve("source.bin").toFile();
+		File target = tempDir.resolve("target.bin").toFile();
+		FileUtil.writeContent(source, "0123456789".getBytes(java.nio.charset.StandardCharsets.US_ASCII), false);
+
+		try (FileInputStream fis = new FileInputStream(source); FileOutputStream fos = new FileOutputStream(target)) {
+			final byte[] skipped = new byte[4];
+			assertEquals(4, fis.read(skipped));
+			FileUtil.writeStream(fis, fos);
+			assertTrue(fis.getChannel().isOpen());
+			assertTrue(fos.getChannel().isOpen());
+		}
+		assertEquals("456789", FileUtil.readContent(target));
+	}
+
+	@Test
 	public void copyFile() throws IOException {
 		// prepare
 		final String filename = "hello.txt";
