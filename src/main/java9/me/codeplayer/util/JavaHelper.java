@@ -118,6 +118,7 @@ public class JavaHelper {
 			}
 			final int length = source.length();
 			final byte[] charTable = JavaX.STRING_VALUE.apply(digitTable);
+			// 先统计非 ASCII 字符数量，便于按精确容量一次性分配 byte[]，避免固定 6 倍缓冲和 copyOfRange 拷贝
 			int nonAsciiCount = 0;
 			if (latin1) {
 				for (int i = 0; i < length; i++) {

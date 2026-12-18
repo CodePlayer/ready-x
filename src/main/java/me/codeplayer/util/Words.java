@@ -79,6 +79,10 @@ public class Words {
 		return segments.stream().map(Segment::toString);
 	}
 
+	/**
+	 * 遍历所有分词并追加到指定的 {@link StringBuilder} 中
+	 * <p>如果 {@code sb} 为 {@code null}，则内部会根据所有分词的字符总长度和分词数量估算初始容量并创建新的 {@link StringBuilder}
+	 */
 	public StringBuilder forEachAppend(@Nullable StringBuilder sb, BiConsumer<StringBuilder, Segment> appender) {
 		final int size = segments.size();
 		if (size == 0) {
