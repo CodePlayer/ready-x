@@ -3,6 +3,7 @@ package me.codeplayer.util;
 import java.io.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.*;
 import java.util.*;
@@ -685,16 +686,31 @@ public abstract class FileX {
 	public static void writeStream(FileInputStream fis, FileOutputStream fos) throws IOException {
 		FileChannel inChannel = fis.getChannel();
 		FileChannel outChannel = fos.getChannel();
-		final long total = inChannel.size();
+		final long start = inChannel.position();
+		final long total = inChannel.size() - start;
 		long copied = 0;
-		try {
-			do {
-				// 复制超大文件时，可能无法一次性复制完毕，所以需要完善分段传输检测
-				copied += inChannel.transferTo(copied, total, outChannel);
-			} while (copied < total);
-		} finally {
-			closeSilently(outChannel);
-			closeSilently(inChannel);
+		while (copied < total) {
+			// 复制超大文件时，可能无法一次性复制完毕，所以需要完善分段传输检测
+			final long written = inChannel.transferTo(start + copied, total - copied, outChannel);
+			if (written <= 0) {
+				// 部分平台或文件系统下 transferTo 可能返回 0，回退到缓冲复制，避免死循环
+				final ByteBuffer buffer = ByteBuffer.allocate(8192);
+				while (copied < total) {
+					buffer.clear();
+					buffer.limit((int) Math.min(buffer.capacity(), total - copied));
+					final int read = inChannel.read(buffer, start + copied);
+					if (read <= 0) {
+						break;
+					}
+					buffer.flip();
+					while (buffer.hasRemaining()) {
+						outChannel.write(buffer);
+					}
+					copied += read;
+				}
+				break;
+			}
+			copied += written;
 		}
 	}
 
