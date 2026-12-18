@@ -1342,6 +1342,13 @@ public class CollectionXTest implements WithAssertions {
 	}
 
 	@Test
+	public void findFirst_NullFilter_ReturnsFirstElement() {
+		assertEquals(Integer.valueOf(1), CollectionX.findFirst(Arrays.asList(1, 2), null));
+		assertEquals(Integer.valueOf(1), CollectionX.findFirst(new HashSet<>(Arrays.asList(1)), null));
+		assertNull(CollectionX.findFirst(Collections.<Integer>emptyList(), null));
+	}
+
+	@Test
 	public void replaceValues_MapIsEmpty_ReturnsSameMap() {
 		Map<String, Object> map = new HashMap<>();
 		BiFunction<String, Object, String> converter = (k, v) -> k + "=" + v;

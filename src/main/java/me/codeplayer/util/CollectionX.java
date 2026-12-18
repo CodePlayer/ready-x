@@ -777,8 +777,11 @@ public abstract class CollectionX {
 	 * @param filter 如果为 null，则默认为 true
 	 * @since 2.8.0
 	 */
-	public static <T> T findFirst(@Nullable final Collection<T> range, final Predicate<? super T> filter) {
+	public static <T> T findFirst(@Nullable final Collection<T> range, @Nullable final Predicate<? super T> filter) {
 		if (range != null && !range.isEmpty()) {
+			if (filter == null) {
+				return range instanceof List ? ((List<T>) range).get(0) : range.iterator().next();
+			}
 			for (T t : range) {
 				if (filter.test(t)) {
 					return t;
