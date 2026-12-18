@@ -224,6 +224,30 @@ public class FileXTest {
 	}
 
 	@Test
+	public void readWriteContent_RawContentAndEncoding() throws IOException {
+		File file = tempDir.resolve("text.txt").toFile();
+
+		FileX.writeContent(file, "", false);
+		assertEquals("", FileX.readContent(file));
+
+		FileX.writeContent(file, "中文内容", false);
+		assertEquals("中文内容", FileX.readContent(file));
+
+		FileX.writeContent(file, "a\r\nb\rc\n", false);
+		assertEquals("a\r\nb\rc\n", FileX.readContent(file));
+
+		FileX.writeContent(file, "a\n", false);
+		assertEquals("a\n", FileX.readContent(file));
+
+		FileX.writeContent(file, "a\n\n", false);
+		assertEquals("a\n\n", FileX.readContent(file));
+
+		FileX.writeContent(file, "a", false);
+		FileX.writeContent(file, "b", true);
+		assertEquals("ab", FileX.readContent(file));
+	}
+
+	@Test
 	public void readProperties() throws IOException {
 		final String data = "# 自动选择\n"
 				+ "test.name=Ready-X\n"
