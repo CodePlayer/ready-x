@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
@@ -905,11 +906,10 @@ public abstract class FileX {
 	 */
 	public static String readContent(File file) throws IOException {
 		checkReadable(file);
-		BufferedReader reader = null;
-		long length = (file.length() >>> 3) + 1;
-		final StringBuilder sb = new StringBuilder((int) length);
-		try {
-			reader = new BufferedReader(new FileReader(file));
+		final long length = (file.length() >>> 3) + 1;
+		final int capacity = (int) Math.min(length, 1 << 20);
+		final StringBuilder sb = new StringBuilder(capacity);
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
 			String line = reader.readLine();
 			if (line != null) {
 				sb.append(line);
@@ -917,10 +917,6 @@ public abstract class FileX {
 			while ((line = reader.readLine()) != null) {
 				sb.append('\n').append(line);
 			}
-		} catch (IOException e) {
-			throw new IllegalStateException(e);
-		} finally {
-			closeSilently(reader);
 		}
 		return sb.toString();
 	}
@@ -967,7 +963,7 @@ public abstract class FileX {
 	 */
 	public static void writeContent(File file, final String data, boolean append) throws IOException {
 		ensureParentDirExists(file);
-		try (FileWriter writer = new FileWriter(file, append)) {
+		try (Writer writer = new OutputStreamWriter(new FileOutputStream(file, append), StandardCharsets.UTF_8)) {
 			writer.write(data);
 		}
 	}
