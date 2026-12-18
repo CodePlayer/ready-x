@@ -277,6 +277,13 @@ public class ArrayUtilTest {
 		assertEquals("[1]", single.toString());
 	}
 
+	@Test
+	public void join_InitialCapacityIncludesDelimiterLength() {
+		StringBuilder sb = ArrayUtil.join(null, new int[] { 1, 2, 3 }, ",");
+		assertEquals(3 * (8 + 1) + 2, sb.capacity());
+		assertEquals("1,2,3", sb.toString());
+	}
+
 	/**
 	 * 测试 toList 方法 - 当 allowNull 为 true 时，应包含 null 值
 	 */

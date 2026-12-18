@@ -60,6 +60,14 @@ public class WordsTest implements WithAssertions {
 	}
 
 	@Test
+	public void forEachAppend_InitialCapacitySumsAllSegments() {
+		Words words = Words.from("a", "bcdef");
+		StringBuilder sb = words.forEachAppend(null, (builder, seg) -> builder.append(seg));
+		assertEquals(2 + 1 + 5, sb.capacity());
+		assertEquals("abcdef", sb.toString());
+	}
+
+	@Test
 	public void wordSplitter() {
 		Words.WordSplitter splitter = new Words.WordSplitter();
 		splitter.setBegin(2);

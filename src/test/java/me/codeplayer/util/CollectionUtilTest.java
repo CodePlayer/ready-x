@@ -1,6 +1,7 @@
 package me.codeplayer.util;
 
 import java.util.*;
+import java.util.function.Function;
 
 import org.assertj.core.api.WithAssertions;
 import org.assertj.core.data.Index;
@@ -73,6 +74,30 @@ public class CollectionUtilTest implements WithAssertions {
 		}, "key1", 1, "key2", 2);
 		assertThat(map).containsEntry("key1", 1).containsEntry("key2", 2);
 		assertThat(capacity[0]).isEqualTo(CollectionUtil.mapInitialCapacity(2));
+	}
+
+	@Test
+	public void toCollection_AllowNullTrue_InitialCapacityBasedOnInputSize() {
+		List<String> items = Arrays.asList("a", null, "b");
+		int[] capacity = new int[1];
+		ArrayList<String> result = CollectionUtil.toCollection(items, Function.identity(), true, size -> {
+			capacity[0] = size;
+			return new ArrayList<>(size);
+		});
+		assertThat(result).containsExactly("a", null, "b");
+		assertThat(capacity[0]).isEqualTo(items.size());
+	}
+
+	@Test
+	public void toCollection_AllowNullFalse_InitialCapacityUsesDefault() {
+		List<String> items = Arrays.asList("a", null, "b");
+		int[] capacity = new int[1];
+		ArrayList<String> result = CollectionUtil.toCollection(items, Function.identity(), false, size -> {
+			capacity[0] = size;
+			return new ArrayList<>(size);
+		});
+		assertThat(result).containsExactly("a", "b");
+		assertThat(capacity[0]).isEqualTo(10);
 	}
 
 }

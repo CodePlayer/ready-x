@@ -10,6 +10,8 @@ public class StringUtilTest implements WithAssertions {
 	@Test
 	public void unicode() {
 		// 将字符串转为Unicode码
+		assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> StringUtil.unicode(null));
+		assertThat(StringUtil.unicode("")).isEmpty();
 		assertThat(StringUtil.unicode("中国")).isEqualTo("\\u4E2D\\u56FD");
 		assertThat(StringUtil.unicode("张三丰")).isEqualTo("\\u5F20\\u4E09\\u4E30");
 		assertThat(StringUtil.unicode("ABCD")).isEqualTo("\\u0041\\u0042\\u0043\\u0044");
@@ -20,6 +22,7 @@ public class StringUtilTest implements WithAssertions {
 	public void fastUnicode() {
 		// 将字符串转为Unicode码，与unicode()相比，性能更优异
 		assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> StringUtil.fastUnicode(null));
+		assertThat(StringUtil.fastUnicode("")).isEmpty();
 		assertThat(StringUtil.fastUnicode("中国")).isEqualTo("\\u4E2D\\u56FD");
 		assertThat(StringUtil.fastUnicode("中国ABC")).isEqualTo("\\u4E2D\\u56FDABC");
 		assertThat(StringUtil.fastUnicode("张三丰")).isEqualTo("\\u5F20\\u4E09\\u4E30");
