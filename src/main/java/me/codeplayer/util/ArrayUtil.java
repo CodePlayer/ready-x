@@ -587,7 +587,7 @@ public abstract class ArrayUtil {
 	}
 
 	/**
-	 * 对指定集合进行进行转换，并返回转换后的集合，这相当于
+	 * 对指定数组进行转换，并返回转换后的集合，这相当于
 	 * <pre><code>
 	 *  // allowNull = true
 	 *  Arrays.stream(items).map(converter).collect(Collectors.toList/toSet());
@@ -596,8 +596,9 @@ public abstract class ArrayUtil {
 	 *  Arrays.stream(items).map(converter).filter(Objects::nonNull).collect(Collectors.toList/toSet());
 	 *  </code></pre>
 	 * 但性能更优
+	 * <p>当 {@code allowNull} 为 {@code true} 时，会按输入数组长度预分配容量；为 {@code false} 时使用默认初始容量 10，以在过滤场景下平衡内存占用与扩容开销。
 	 *
-	 * @return 如果 {@code c == null}，则返回 {@code null}
+	 * @return 如果 {@code items == null}，则返回 {@code null}
 	 */
 	@SafeVarargs
 	public static <E, R, C extends Collection<R>> C toCollection(IntFunction<? extends C> creator, Function<? super E, R> converter, boolean allowNull, E... items) {
@@ -615,7 +616,7 @@ public abstract class ArrayUtil {
 	}
 
 	/**
-	 * 对指定集合进行进行转换，并返回转换后的 ArrayList 集合，这相当于
+	 * 对指定数组进行转换，并返回转换后的 ArrayList 集合，这相当于
 	 * <pre><code>
 	 *  // allowNull = true
 	 *  Arrays.stream(items).map(converter).collect(Collectors.toList());
@@ -625,7 +626,7 @@ public abstract class ArrayUtil {
 	 *  </code></pre>
 	 * 但性能更优
 	 *
-	 * @return 只有 {@code c == null}，才会返回 {@code null}
+	 * @return 只有 {@code items == null}，才会返回 {@code null}
 	 */
 	@SafeVarargs
 	public static <E, R> ArrayList<R> toList(Function<? super E, R> converter, boolean allowNull, E... items) {
@@ -633,13 +634,13 @@ public abstract class ArrayUtil {
 	}
 
 	/**
-	 * 对指定集合进行进行转换，并返回转换后的 ArrayList 集合，这相当于
+	 * 对指定数组进行转换，并返回转换后的 ArrayList 集合，这相当于
 	 * <pre><code>
 	 *  Arrays.stream(items).map(converter).collect(Collectors.toList());
 	 *  </code></pre>
 	 * 但性能更优
 	 *
-	 * @return 只有 {@code c == null}，才会返回 {@code null}
+	 * @return 只有 {@code items == null}，才会返回 {@code null}
 	 */
 	@SafeVarargs
 	public static <E, R> ArrayList<R> toList(Function<? super E, R> converter, E... items) {
@@ -647,7 +648,7 @@ public abstract class ArrayUtil {
 	}
 
 	/**
-	 * 对指定集合进行进行转换，并返回转换后的 HashSet 集合，这相当于
+	 * 对指定数组进行转换，并返回转换后的 HashSet 集合，这相当于
 	 * <pre><code>
 	 *  // allowNull = true
 	 *  Arrays.stream(items).map(converter).collect(Collectors.toSet());
@@ -657,20 +658,20 @@ public abstract class ArrayUtil {
 	 *  </code></pre>
 	 * 但性能更优
 	 *
-	 * @return 只有 {@code c == null}，才会返回 {@code null}
+	 * @return 只有 {@code items == null}，才会返回 {@code null}
 	 */
 	public static <E, R> HashSet<R> toSet(Function<? super E, R> converter, boolean allowNull, E... items) {
 		return toCollection(CollectionUtil::newHashSet, converter, allowNull, items);
 	}
 
 	/**
-	 * 对指定集合进行进行转换，并返回转换后的 HashSet 集合，这相当于
+	 * 对指定数组进行转换，并返回转换后的 HashSet 集合，这相当于
 	 * <pre><code>
 	 *  Arrays.stream(items).map(converter).collect(Collectors.toSet());
 	 *  </code></pre>
 	 * 但性能更优
 	 *
-	 * @return 只有 {@code c == null}，才会返回 {@code null}
+	 * @return 只有 {@code items == null}，才会返回 {@code null}
 	 */
 	public static <E, R> HashSet<R> toSet(Function<? super E, R> converter, E... items) {
 		return toSet(converter, true, items);

@@ -30,7 +30,7 @@ public abstract class StringUtil {
 
 	/**
 	 * 获取指定字符串的Unicode编码，例如：“中国”将返回 <code>"\u4E2D\u56FD"</code><br>
-	 * 此方法返回的编码中，字母均采用大写形式，此外，本方法采用 {@link StringBuilder} 作为字符容器
+	 * 此方法会将所有字符（包括 ASCII 字符）都转换为 Unicode 转义序列，十六进制字母均采用大写形式，并直接按精确长度分配数组进行填充
 	 *
 	 * @param source 指定字符串不能为 null，否则将引发空指针异常
 	 * @since 0.0.1
@@ -41,7 +41,7 @@ public abstract class StringUtil {
 
 	/**
 	 * 获取指定字符串的Unicode编码，例如："中国"将返回"\u4E2D\u56FD"<br>
-	 * 此方法返回的编码中，字母均采用大写形式，此外，由于编码的长度是已知的，本方法采用char数组作为字符容器，省略了StringBuilder追加时的长度判断以及封装损耗，性能更加优异
+	 * 此方法仅将非 ASCII 字符转换为 Unicode 转义序列，ASCII 字符原样保留；如果字符串全部为 ASCII 字符，则直接返回原字符串，否则统计非 ASCII 字符数量后按精确容量分配数组进行填充
 	 *
 	 * @param source 指定字符串不能为null，否则将引发空指针异常
 	 * @since 0.0.1

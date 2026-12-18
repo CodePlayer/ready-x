@@ -562,7 +562,7 @@ public abstract class CollectionUtil {
 	 * 根据可变参数形式的键值数组构造一个 Map 集合<br/>
 	 *
 	 * @param kvPairs 可变参数形式的元素数组
-	 * @deprecated 请使用 {@link #asLinkedHashMap(Object[]) } 替代
+	 * @deprecated 请使用 {@link #asLinkedHashMap(Object[])} 替代
 	 */
 	public static <K, V> LinkedHashMap<K, V> asRawLinkedHashMap(Object... kvPairs) {
 		return asLinkedHashMap(kvPairs);
@@ -864,7 +864,7 @@ public abstract class CollectionUtil {
 	}
 
 	/**
-	 * 对指定集合进行进行转换，并返回转换后的 ArrayList 集合，这相当于
+	 * 对指定集合进行转换，并返回转换后的 ArrayList 集合，这相当于
 	 * <pre><code>
 	 *  // allowNull = true
 	 *  c.stream().map(converter).collect(Collectors.toList());
@@ -881,7 +881,7 @@ public abstract class CollectionUtil {
 	}
 
 	/**
-	 * 对指定集合进行进行转换，并返回转换后的 HashSet 集合，这相当于
+	 * 对指定集合进行转换，并返回转换后的 HashSet 集合，这相当于
 	 * <pre><code>
 	 *  // allowNull = true
 	 *  c.stream().map(converter).collect(Collectors.toSet());
@@ -898,7 +898,7 @@ public abstract class CollectionUtil {
 	}
 
 	/**
-	 * 对指定集合进行进行转换，并返回转换后的 HashSet 集合，这相当于
+	 * 对指定集合进行转换，并返回转换后的 HashSet 集合，这相当于
 	 * <pre><code>
 	 *  c.stream().map(converter).collect(Collectors.toSet());
 	 *  </code></pre>
@@ -911,7 +911,7 @@ public abstract class CollectionUtil {
 	}
 
 	/**
-	 * 对指定集合进行进行转换，并返回转换后的集合，这相当于
+	 * 对指定集合进行转换，并返回转换后的集合，这相当于
 	 * <pre><code>
 	 *  // allowNull = true
 	 *  c.stream().map(converter).collect(Collectors.toList/toSet());
@@ -920,6 +920,7 @@ public abstract class CollectionUtil {
 	 *  c.stream().map(converter).filter(Objects::nonNull).collect(Collectors.toList/toSet());
 	 *  </code></pre>
 	 * 但性能更优
+	 * <p>当 {@code allowNull} 为 {@code true} 时，会按输入集合大小预分配容量；为 {@code false} 时使用默认初始容量 10，以在过滤场景下平衡内存占用与扩容开销。
 	 *
 	 * @return 如果 {@code c == null}，则返回 {@code null}
 	 */
@@ -938,7 +939,7 @@ public abstract class CollectionUtil {
 	}
 
 	/**
-	 * 对指定集合进行进行转换，并返回转换后的 ArrayList 集合，这相当于
+	 * 对指定集合进行转换，并返回转换后的 ArrayList 集合，这相当于
 	 * <pre><code>
 	 *  c.stream().map(converter).collect(Collectors.toList());
 	 *  </code></pre>

@@ -94,7 +94,7 @@ public class JavaHelper {
 	 * @throws NullPointerException 如果 source 或 digitTable 为 null
 	 */
 	public static String unicode(String source, final boolean full, String digitTable) {
-		if (!source.isEmpty()) {// 由于转换出来的字节数组前两位属于UNICODE固定标记，因此要过滤掉
+		if (!source.isEmpty()) { // 空字符串直接返回空串
 			final char[] sourceChars = JavaUtil.getCharArray(source),
 					charTable = JavaUtil.getCharArray(digitTable);
 			final int length = sourceChars.length;
@@ -111,13 +111,14 @@ public class JavaHelper {
 				}
 				return JavaUtil.STRING_CREATOR_JDK8.apply(chars, Boolean.TRUE);
 			}
+			// 先统计非 ASCII 字符数量，便于按精确容量一次性分配数组，避免扩容与数组复制
 			int nonAsciiCount = 0;
 			for (char ch : sourceChars) {
 				if (ch >= 0x80) {
 					nonAsciiCount++;
 				}
 			}
-			if (nonAsciiCount == 0) {
+			if (nonAsciiCount == 0) { // 全部为 ASCII 字符，直接复用原字符串
 				return source;
 			}
 			final char[] chars = new char[length + nonAsciiCount * 5];
