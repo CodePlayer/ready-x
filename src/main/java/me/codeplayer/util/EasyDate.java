@@ -861,6 +861,7 @@ public class EasyDate implements Comparable<Object>, Cloneable, Serializable {
 			bc.setTimeInMillis(b);
 			switch (inField) {
 				case WEEK_OF_YEAR:
+					return ac.getWeekYear() == bc.getWeekYear() && ac.get(WEEK_OF_YEAR) == bc.get(WEEK_OF_YEAR);
 				case WEEK_OF_MONTH:
 					if (ac.get(WEEK_OF_MONTH) != bc.get(WEEK_OF_MONTH)) {
 						break;

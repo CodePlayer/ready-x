@@ -660,6 +660,13 @@ public class EasyDateTest implements WithAssertions {
 	}
 
 	@Test
+	public void isSameAs_WeekOfYear_CrossMonth() {
+		long t1 = new EasyDate(2024, 1, 31, 12, 0, 0).getTime();
+		long t2 = new EasyDate(2024, 2, 1, 12, 0, 0).getTime();
+		assertTrue(EasyDate.isSameAs(t1, t2, Calendar.WEEK_OF_YEAR, TimeZone.getTimeZone("GMT+8")));
+	}
+
+	@Test
 	public void toTime_WithSpecificDate_ShouldReturnCorrectTime() {
 		EasyDate easyDate = new EasyDate(2009, 2, 14, 7, 31, 30);
 		java.sql.Time time = easyDate.toTime();
