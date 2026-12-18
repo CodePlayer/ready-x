@@ -551,7 +551,7 @@ public abstract class FileX {
 	 */
 	public static void ensureParentDirExists(File target) {
 		File parent = target.getParentFile();
-		if (!parent.exists() && !parent.mkdirs()) {
+		if (parent != null && !parent.exists() && !parent.mkdirs()) {
 			throw new UncheckedIOException(new AccessDeniedException(parent.getAbsolutePath()));
 		}
 	}
@@ -942,6 +942,7 @@ public abstract class FileX {
 	 * @since 3.0.0
 	 */
 	public static void writeContent(File file, final InputStream is, boolean append) throws IOException {
+		ensureParentDirExists(file);
 		try (FileOutputStream fos = new FileOutputStream(file, append)) {
 			writeStream(is, fos);
 		}
@@ -953,6 +954,7 @@ public abstract class FileX {
 	 * @since 3.0.0
 	 */
 	public static void writeContent(File file, final byte[] data, boolean append) throws IOException {
+		ensureParentDirExists(file);
 		try (FileOutputStream fos = new FileOutputStream(file, append)) {
 			fos.write(data);
 		}

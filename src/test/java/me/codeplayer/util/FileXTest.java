@@ -619,6 +619,11 @@ public class FileXTest {
 	}
 
 	@Test
+	public void ensureParentDirExists_RelativePathWithoutParent_ShouldNotThrow() {
+		assertDoesNotThrow(() -> FileX.ensureParentDirExists(new File("relative-test.txt")));
+	}
+
+	@Test
 	public void moveFile_MoveFailsAndNotOverridable_ThrowsException() throws IOException {
 		File src = createFile(tempDir, "source.txt");
 		File dest = createFile(tempDir, "destination.txt");
